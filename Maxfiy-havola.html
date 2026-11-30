@@ -218,6 +218,30 @@ body.blue-mode .owner-marquee span{color:#9cddff}
 body.blue-mode .owner-logo{background:linear-gradient(135deg,#c8f0ff,#39a9ef);color:#06233d;border-color:#e1f7ff}
 body.blue-mode .mode-toggle-btn{background:linear-gradient(135deg,#d9f5ff,#55baff);color:#06345a;box-shadow:0 0 14px rgba(100,200,255,.55)}
 
+
+/* Owner yozuvi ochilganda darhol ko‘rinadi */
+.top-controls .owner-link.expanded .owner-marquee{
+  display:block !important;
+  flex:1 1 auto;
+  min-width:0;
+  width:100%;
+  overflow:hidden;
+  opacity:1;
+  visibility:visible;
+}
+.top-controls .owner-link.expanded .owner-marquee span{
+  display:inline-block;
+  padding-left:0 !important;
+  white-space:nowrap;
+  animation:none !important;
+  transform:none !important;
+  color:#e8bd62;
+  visibility:visible;
+  opacity:1;
+}
+body.light-mode .top-controls .owner-link.expanded .owner-marquee span{color:#916000}
+body.blue-mode .top-controls .owner-link.expanded .owner-marquee span{color:#9cddff}
+
 /* ===== MODAL ===== */
 .overlay {
   display: none;
