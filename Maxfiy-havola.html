@@ -242,6 +242,35 @@ body.blue-mode .mode-toggle-btn{background:linear-gradient(135deg,#d9f5ff,#55baf
 body.light-mode .top-controls .owner-link.expanded .owner-marquee span{color:#916000}
 body.blue-mode .top-controls .owner-link.expanded .owner-marquee span{color:#9cddff}
 
+
+/* APK yordam tugmasi: matn qisqa ko‘rinib, yana ixcham holatga qaytadi */
+.top-controls-left{gap:9px}
+.apk-help-btn{
+  display:flex;align-items:center;gap:8px;flex:0 0 44px;width:44px;height:44px;
+  padding:0 11px;border:1px solid rgba(255,205,90,.55);border-radius:24px;
+  background:linear-gradient(135deg,#26354c,#111c2d);color:#ffe3a0;
+  cursor:pointer;overflow:hidden;white-space:nowrap;box-sizing:border-box;
+  transition:width .38s ease,flex-basis .38s ease,background .25s ease,box-shadow .25s ease;
+  box-shadow:0 3px 12px rgba(0,0,0,.2);position:relative;z-index:2
+}
+.apk-help-btn.is-peeking{width:min(310px,calc(100vw - 100px));flex-basis:min(310px,calc(100vw - 100px))}
+.apk-help-icon{display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;border-radius:50%;background:#ffd166;color:#172235;font-weight:900;font-size:15px}
+.apk-help-label{font-size:12px;font-weight:700;opacity:0;transition:opacity .18s ease;overflow:hidden;text-overflow:ellipsis}
+.apk-help-btn.is-peeking .apk-help-label{opacity:1}
+.apk-help-btn:hover{box-shadow:0 0 15px rgba(255,209,102,.3)}
+body.light-mode .apk-help-btn{background:linear-gradient(135deg,#fff5d9,#ffe6a0);color:#493300;border-color:#d6a83d}
+body.blue-mode .apk-help-btn{background:linear-gradient(135deg,#123d64,#08233f);color:#d8f3ff;border-color:#69caff}
+.apk-video-overlay{display:none;position:fixed;inset:0;z-index:10020;background:rgba(0,0,0,.86);align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
+.apk-video-overlay.open{display:flex}
+.apk-video-box{position:relative;width:min(420px,92vw);aspect-ratio:9/16;max-height:88vh;background:#000;border:1px solid rgba(255,209,102,.45);border-radius:18px;overflow:hidden;box-shadow:0 15px 55px rgba(0,0,0,.55)}
+.apk-video-box iframe{width:100%;height:100%;border:0;display:block}
+.apk-video-close{position:absolute;top:9px;right:9px;z-index:2;width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.75);color:#fff;font-size:23px;cursor:pointer}
+@media(max-width:480px){
+ .top-controls-left{gap:6px}
+ .apk-help-btn.is-peeking{width:min(270px,calc(100vw - 92px));flex-basis:min(270px,calc(100vw - 92px))}
+ .apk-help-label{font-size:11px}
+}
+
 /* ===== MODAL ===== */
 .overlay {
   display: none;
@@ -997,6 +1026,10 @@ body.light-mode .tz-label { color:#68776d; }
       </div>
       <div class="vip-lock">🔒</div>
     </div>
+    <button class="apk-help-btn" id="apkHelpBtn" type="button" title="APK o‘rnatish bo‘yicha yordam" aria-label="APK o‘rnatilmasa nima qilish kerak?">
+      <span class="apk-help-icon">?</span>
+      <span class="apk-help-label">APK o‘rnatilmasa nima qilish kerak?</span>
+    </button>
   </div>
   <div class="owner-link" id="ownerCard" role="button" tabindex="0" aria-expanded="false" title="Web App Owner">
     <span class="owner-logo top-logo">WO</span>
@@ -1236,6 +1269,52 @@ eval(new TextDecoder().decode(Uint8Array.from(atob("Y29uc3QgZmlyZWJhc2VDb25maWcg
   <span class="tree">🎄</span><span class="tree">🌲</span><span class="tree">🎄</span>
   <span class="tree">🌲</span><span class="tree">🎄</span>
 </div>
+
+
+<div class="apk-video-overlay" id="apkVideoOverlay" aria-hidden="true">
+  <div class="apk-video-box" role="dialog" aria-modal="true" aria-label="APK o‘rnatish bo‘yicha video">
+    <button class="apk-video-close" id="apkVideoClose" type="button" aria-label="Yopish">×</button>
+    <iframe id="apkVideoFrame" title="APK o‘rnatilmasa nima qilish kerak?" src="about:blank"
+      allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>
+  </div>
+</div>
+<script>
+(function(){
+  const btn=document.getElementById('apkHelpBtn');
+  const overlay=document.getElementById('apkVideoOverlay');
+  const frame=document.getElementById('apkVideoFrame');
+  const close=document.getElementById('apkVideoClose');
+  if(!btn||!overlay||!frame||!close)return;
+
+  let peekTimer;
+  function peek(){
+    btn.classList.add('is-peeking');
+    clearTimeout(peekTimer);
+    peekTimer=setTimeout(()=>btn.classList.remove('is-peeking'),2600);
+  }
+  peek();
+  setInterval(()=>{ if(!overlay.classList.contains('open')) peek(); },9000);
+
+  function openVideo(){
+    clearTimeout(peekTimer);
+    btn.classList.remove('is-peeking');
+    frame.src='https://www.youtube-nocookie.com/embed/a782ZM6fJI8?autoplay=1&mute=1&playsinline=1&rel=0';
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden','false');
+    document.body.style.overflow='hidden';
+  }
+  function closeVideo(){
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden','true');
+    frame.src='about:blank';
+    document.body.style.overflow='';
+  }
+  btn.addEventListener('click',openVideo);
+  close.addEventListener('click',closeVideo);
+  overlay.addEventListener('click',e=>{if(e.target===overlay)closeVideo();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open'))closeVideo();});
+})();
+</script>
 
 </body>
 </html>
