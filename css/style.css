@@ -1217,3 +1217,30 @@ body.light-mode .tz-label { color:#68776d; }
 .social-promo-clash{font-size:25px;line-height:1}
 .social-promo-name{line-height:1.25;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .social-promo-link{min-height:70px}
+
+/* Reklama header ostida o'z joyini egallaydi — boshqa tugmalarni yopmaydi */
+.social-promo{
+  position:relative;top:auto;left:auto;z-index:5;
+  width:min(520px,calc(100% - 24px));margin:8px auto 14px;
+  transform:translateY(24px);opacity:0;pointer-events:none;
+  transition:transform .55s cubic-bezier(.2,.8,.25,1),opacity .35s ease;
+}
+.social-promo.is-visible{transform:translateY(0);opacity:1;pointer-events:auto}
+.social-promo-link{
+  min-height:48px;gap:8px;padding:5px 42px 5px 8px;border-radius:24px;
+  border:1px solid rgba(255,205,90,.55);
+  background:linear-gradient(135deg,#26354c,#111c2d);
+  box-shadow:0 3px 12px rgba(0,0,0,.2);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+.social-promo-icon{width:32px;height:32px;flex-basis:32px;border-radius:50%}
+.social-promo-copy{gap:1px}
+.social-promo-copy small{font-size:8px;letter-spacing:.7px}
+.social-promo-name{font-size:11px;line-height:1.2}
+.social-promo-handle{font-size:9px}
+.social-promo-cta{font-size:9px;padding:6px 9px;border-radius:18px;background:#ffd166;color:#172235}
+.social-promo-close{right:5px;top:5px;width:23px;height:23px}
+body.light-mode .social-promo-link{background:linear-gradient(135deg,#fff5d9,#ffe6a0);color:#493300;border-color:#d6a83d}
+body.light-mode .social-promo-copy small,body.light-mode .social-promo-handle{color:#77520b}
+body.blue-mode .social-promo-link{background:linear-gradient(135deg,#123d64,#08233f);border-color:#69caff}
+@media(prefers-reduced-motion:reduce){.social-promo{transition:none;transform:none;opacity:1}}
