@@ -548,26 +548,21 @@ function playOpeningButtonAnimation(){
   requestAnimationFrame(()=>{
     items.forEach((item,index)=>{
       const rect=item.getBoundingClientRect();
-      const homeX=rect.left+rect.width/2, homeY=rect.top+rect.height/2;
-      const dx=centerX-homeX, dy=centerY-homeY;
-      const phase=(Math.PI*2*index)/items.length;
-      const orbitFrames=[];
-      orbitFrames.push({offset:0,transform:'translate(0,0) scale(0)',opacity:0});
-      orbitFrames.push({offset:.23,transform:`translate(${dx+Math.cos(phase)*radius}px,${dy+Math.sin(phase)*radius}px) scale(.35) rotate(0deg)`,opacity:1});
-      for(let step=1;step<=36;step++){
-        const p=step/36, angle=phase+p*Math.PI*4;
-        orbitFrames.push({
-          offset:.23+p*.48,
-          transform:`translate(${dx+Math.cos(angle)*radius}px,${dy+Math.sin(angle)*radius}px) scale(.72) rotate(${p*720}deg)`,
-          opacity:1
-        });
-      }
-      orbitFrames.push({offset:.78,transform:`translate(${dx}px,${dy}px) scale(.8) rotate(720deg)`,opacity:1});
-      orbitFrames.push({offset:1,transform:'translate(0,0) scale(1) rotate(0deg)',opacity:1});
-      const animation=item.animate(orbitFrames,{
-        duration:totalDuration,
-        delay:0,
-        easing:'linear',
+      const homeX=rect.left+rect.width/2;
+      const homeY=rect.top+rect.height/2;
+      const startY=window.innerHeight+rect.height+40;
+      const startX=homeX + (index%2===0?-1:1)*(24+(index%4)*12);
+      const delay=index*95;
+      const frames=[
+        {offset:0,transform:`translate(${startX-homeX}px,${startY-homeY}px) scale(.45) rotate(-18deg)`,opacity:0,filter:'blur(4px)'},
+        {offset:.62,transform:`translate(${(startX-homeX)*.35}px,${(startY-homeY)*.35}px) scale(1.08) rotate(8deg)`,opacity:1,filter:'blur(0)'},
+        {offset:.82,transform:'translate(0,-12px) scale(.96) rotate(-3deg)',opacity:1},
+        {offset:1,transform:'translate(0,0) scale(1) rotate(0deg)',opacity:1,filter:'none'}
+      ];
+      const animation=item.animate(frames,{
+        duration:1550,
+        delay,
+        easing:'cubic-bezier(.18,.82,.25,1)',
         fill:'both'
       });
       animation.onfinish=()=>{
