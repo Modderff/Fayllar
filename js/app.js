@@ -729,6 +729,50 @@ const DEFAULT_SOCIALS = {
 };
 let currentSocials = DEFAULT_SOCIALS;
 
+function refreshSocialPromo(){
+  const box=document.getElementById('socialPromo');
+  if(!box)return;
+  const list=[
+    {key:'yt1',name:'YouTube · Modderf',icon:socialYt1Icon},
+    {key:'yt2',name:'YouTube · KingPubgLive',icon:socialYt2Icon},
+    {key:'tg',name:'Telegram · @modderfff',icon:socialTgIcon}
+  ].filter(x=>currentSocials[x.key]&&String(currentSocials[x.key]).trim()&&String(currentSocials[x.key]).trim()!=='#');
+  box._items=list;
+  if(box._index>=list.length)box._index=0;
+  if(!list.length){box.hidden=true;return;}
+  box.hidden=false;
+  showSocialPromo(box);
+}
+function showSocialPromo(box){
+  const list=box._items||[];
+  if(!list.length)return;
+  const item=list[box._index%list.length];
+  const link=box.querySelector('.social-promo-link');
+  const icon=box.querySelector('.social-promo-icon');
+  const name=box.querySelector('.social-promo-name');
+  link.href=currentSocials[item.key];
+  name.textContent=item.name;
+  icon.innerHTML=item.icon?item.icon.innerHTML:'';
+  box.classList.remove('is-visible');
+  void box.offsetWidth;
+  box.classList.add('is-visible');
+}
+function initSocialPromo(){
+  const box=document.createElement('aside');
+  box.id='socialPromo';box.className='social-promo';box.hidden=true;
+  box.innerHTML='<a class="social-promo-link" target="_blank" rel="noopener"><span class="social-promo-icon"></span><span class="social-promo-copy"><small>OBUNA BOʻLING · BIZNI KUZATING</small><strong class="social-promo-name"></strong></span><span class="social-promo-cta">KIRISH ↗</span></a><button class="social-promo-close" type="button" aria-label="Reklamani yopish">×</button>';
+  document.body.appendChild(box);
+  box._index=0;box._items=[];
+  box.querySelector('.social-promo-close').addEventListener('click',()=>{box.hidden=true;box.dataset.dismissed='1';});
+  box.addEventListener('click',e=>{if(e.target.closest('.social-promo-link'))box._index=(box._index+1)%Math.max(1,box._items.length);});
+  refreshSocialPromo();
+  setInterval(()=>{
+    if(box.dataset.dismissed==='1'||document.visibilityState==='hidden')return;
+    box._index=(box._index+1)%Math.max(1,box._items.length);
+    showSocialPromo(box);
+  },5200);
+}
+
 function applySocials(s){
   currentSocials = (s && typeof s === 'object') ? { ...DEFAULT_SOCIALS, ...s } : { ...DEFAULT_SOCIALS };
   const sl = u => (u && u.trim() && u.trim() !== '#') ? u.trim() : '';
@@ -744,6 +788,7 @@ function applySocials(s){
   setSocialIcon(socialYt2Icon, 'yt2', currentSocials.yt2Icon);
   setSocialIcon(socialTgIcon, 'tg', currentSocials.tgIcon);
   setSocialIcon(socialIgIcon, 'ig', currentSocials.igIcon);
+  if (typeof refreshSocialPromo === 'function') refreshSocialPromo();
   if (typeof socialYt1Input !== 'undefined' && socialYt1Input){
     socialYt1Input.value = sl(currentSocials.yt1);
     socialYt2Input.value = sl(currentSocials.yt2);
@@ -1582,6 +1627,7 @@ initButtons();
 initSnowSettings();
 initTexts();
 initSocials();
+initSocialPromo();
 initTheme();
 initSiteSettings();
 initPay();
