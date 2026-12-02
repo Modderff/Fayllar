@@ -1090,8 +1090,8 @@ body.light-mode .tz-label { color:#68776d; }
 .opening-firework-rocket {
   position: absolute;
   left: 50%;
-  bottom: -80px;
-  font-size: clamp(54px, 13vw, 110px);
+  top: 100%;
+  font-size: clamp(58px, 14vw, 120px);
   line-height: 1;
   filter: drop-shadow(0 0 18px rgba(255,210,90,.95));
   will-change: transform, opacity;
