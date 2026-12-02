@@ -518,12 +518,14 @@ function playOpeningButtonAnimation(){
   document.addEventListener('pointerdown',resumeSound,{once:true,passive:true});
   document.addEventListener('keydown',resumeSound,{once:true});
 
+  rocket.textContent = '🚀';
   rocket.animate([
-    {transform:'translate(-50%, 110vh) scale(.35) rotate(-25deg)',opacity:0},
-    {offset:.12,transform:'translate(-50%, 70vh) scale(.65) rotate(0deg)',opacity:1},
-    {offset:.23,transform:'translate(-50%, 0) scale(1.7) rotate(0deg)',opacity:1},
-    {offset:.25,transform:'translate(-50%, 0) scale(2.8)',opacity:0}
-  ],{duration:1500,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
+    {transform:'translate(-50%, 0) scale(.55) rotate(-45deg)',opacity:0},
+    {offset:.12,transform:'translate(-50%, -18vh) scale(.75) rotate(-25deg)',opacity:1},
+    {offset:.78,transform:'translate(-50%, -72vh) scale(1.05) rotate(-8deg)',opacity:1},
+    {offset:.9,transform:'translate(-50%, -75vh) scale(1.3) rotate(0deg)',opacity:1},
+    {offset:1,transform:'translate(-50%, -75vh) scale(2.8)',opacity:0}
+  ],{duration:1650,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
 
   // Katta salют portlab, mayda uchqunlar aylana bo'ylab sochiladi.
   const colors=['#fff2a6','#ffcf5a','#ff668c','#72e7ff','#c89aff','#ffffff'];
