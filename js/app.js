@@ -732,17 +732,17 @@ let currentSocials = DEFAULT_SOCIALS;
 function refreshSocialPromo(){
   const box=document.getElementById('socialPromo');
   if(!box)return;
-  const list=[
-    {key:'yt1',name:'YouTube · Modderf',icon:socialYt1Icon},
-    {key:'yt2',name:'YouTube · KingPubgLive',icon:socialYt2Icon},
-    {key:'tg',name:'Telegram · @modderfff',icon:socialTgIcon}
-  ].filter(x=>currentSocials[x.key]&&String(currentSocials[x.key]).trim()&&String(currentSocials[x.key]).trim()!=='#');
-  box._items=list;
-  if(box._index>=list.length)box._index=0;
-  if(!list.length){box.hidden=true;return;}
+  // Har bir reklama alohida matn va havola bilan navbatma-navbat ko'rsatiladi.
+  box._items=[
+    {url:'https://t.me/ff_coc',name:'Eng arzon accountlar va Free Fire olmos/donat xizmatlari faqat bizda!',handle:'@ff_coc',eyebrow:'TELEGRAM KANAL',icon:socialTgIcon},
+    {url:'https://youtube.com/@ModderF',name:'Free Fire jonli efir bo‘lyapti! Tez kanalga o‘tamiz!',handle:'YouTube · @ModderF',eyebrow:'JONLI EFIR',icon:socialYt1Icon},
+    {url:'https://youtube.com/@ClashLivee',name:'Clash of Clans o‘ynaydiganlar bormi? Kanalimizga o‘ting!',handle:'YouTube · @ClashLivee',eyebrow:'CLASH OF CLANS',icon:null}
+  ];
+  if(box._index>=box._items.length)box._index=0;
   box.hidden=false;
   showSocialPromo(box);
 }
+
 function showSocialPromo(box){
   const list=box._items||[];
   if(!list.length)return;
@@ -750,9 +750,11 @@ function showSocialPromo(box){
   const link=box.querySelector('.social-promo-link');
   const icon=box.querySelector('.social-promo-icon');
   const name=box.querySelector('.social-promo-name');
-  link.href=currentSocials[item.key];
+  link.href=item.url;
   name.textContent=item.name;
-  icon.innerHTML=item.icon?item.icon.innerHTML:'';
+  box.querySelector('.social-promo-copy small').textContent=item.eyebrow;
+  box.querySelector('.social-promo-handle').textContent=item.handle;
+  icon.innerHTML=item.icon?item.icon.innerHTML:'<span class="social-promo-clash">⚔️</span>';
   box.classList.remove('is-visible');
   void box.offsetWidth;
   box.classList.add('is-visible');
@@ -760,7 +762,7 @@ function showSocialPromo(box){
 function initSocialPromo(){
   const box=document.createElement('aside');
   box.id='socialPromo';box.className='social-promo';box.hidden=true;
-  box.innerHTML='<a class="social-promo-link" target="_blank" rel="noopener"><span class="social-promo-icon"></span><span class="social-promo-copy"><small>OBUNA BOʻLING · BIZNI KUZATING</small><strong class="social-promo-name"></strong></span><span class="social-promo-cta">KIRISH ↗</span></a><button class="social-promo-close" type="button" aria-label="Reklamani yopish">×</button>';
+  box.innerHTML='<a class="social-promo-link" target="_blank" rel="noopener"><span class="social-promo-icon"></span><span class="social-promo-copy"><small>OBUNA BOʻLING</small><strong class="social-promo-name"></strong><span class="social-promo-handle"></span></span><span class="social-promo-cta">KIRISH ↗</span></a><button class="social-promo-close" type="button" aria-label="Reklamani yopish">×</button>';
   document.body.appendChild(box);
   box._index=0;box._items=[];
   box.querySelector('.social-promo-close').addEventListener('click',()=>{box.hidden=true;box.dataset.dismissed='1';});
