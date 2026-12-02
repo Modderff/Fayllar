@@ -435,22 +435,71 @@ function playOpeningButtonAnimation(){
   const items = Array.from(buttonsContainer.querySelectorAll('.button-wrap'));
   if (!items.length) return;
   openingAnimationPlayed = true;
+
+  buttonsContainer.classList.add('opening-orbit');
   const centerX = window.innerWidth / 2;
   const centerY = Math.min(window.innerHeight * 0.42, window.innerHeight / 2);
-  buttonsContainer.classList.add('opening-orbit');
-  items.forEach((item, index) => {
-    const rect = item.getBoundingClientRect();
-    item.style.setProperty('--opening-x', (centerX - (rect.left + rect.width / 2)) + 'px');
-    item.style.setProperty('--opening-y', (centerY - (rect.top + rect.height / 2)) + 'px');
-    item.style.setProperty('--opening-delay', Math.min(index * 55, 650) + 'ms');
-    item.addEventListener('animationend', () => {
-      item.style.removeProperty('--opening-x');
-      item.style.removeProperty('--opening-y');
-      item.style.removeProperty('--opening-delay');
-    }, { once: true });
+  const radius = Math.min(145, Math.max(68, window.innerWidth * 0.23));
+  const duration = 5600;
+
+  requestAnimationFrame(() => {
+    items.forEach((item, index) => {
+      const rect = item.getBoundingClientRect();
+      const homeX = rect.left + rect.width / 2;
+      const homeY = rect.top + rect.height / 2;
+      const toCenterX = centerX - homeX;
+      const toCenterY = centerY - homeY;
+      const phase = (Math.PI * 2 * index) / items.length;
+      const frames = [];
+
+      // Markazdan chiqib, 5-6 soniya davomida aylana bo'ylab aylanadi.
+      frames.push({
+        offset: 0,
+        transform: `translate(${toCenterX}px,${toCenterY}px) scale(.12) rotate(-180deg)`,
+        opacity: 0,
+        filter: 'blur(5px) brightness(1.8)'
+      });
+      frames.push({
+        offset: 0.1,
+        transform: `translate(${toCenterX + Math.cos(phase) * radius}px,${toCenterY + Math.sin(phase) * radius}px) scale(1) rotate(0deg)`,
+        opacity: 1,
+        filter: 'blur(0) brightness(1.25)'
+      });
+
+      const orbitStart = 0.1, orbitEnd = 0.82, steps = 36;
+      for (let step = 1; step <= steps; step++) {
+        const progress = step / steps;
+        const angle = phase + progress * Math.PI * 5; // 2.5 marta aylanish
+        frames.push({
+          offset: orbitStart + (orbitEnd - orbitStart) * progress,
+          transform: `translate(${toCenterX + Math.cos(angle) * radius}px,${toCenterY + Math.sin(angle) * radius}px) scale(1) rotate(${progress * 900}deg)`,
+          opacity: 1,
+          filter: 'blur(0) brightness(1.15)'
+        });
+      }
+
+      // Oxirida har bir tugma o'zining asl joyiga silliq qaytadi.
+      frames.push({
+        offset: 1,
+        transform: 'translate(0,0) scale(1) rotate(0deg)',
+        opacity: 1,
+        filter: 'none'
+      });
+
+      const animation = item.animate(frames, {
+        duration,
+        delay: Math.min(index * 28, 420),
+        easing: 'linear',
+        fill: 'both'
+      });
+      animation.onfinish = () => {
+        animation.cancel();
+        item.style.opacity = '';
+        item.style.transform = '';
+        item.style.filter = '';
+      };
+    });
   });
-  // CSS animatsiyasi joylashuv hisoblangandan keyin boshlanadi.
-  requestAnimationFrame(() => buttonsContainer.classList.add('opening-orbit-active'));
 }
 
 function renderAllButtons(list){
