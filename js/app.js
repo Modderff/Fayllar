@@ -430,76 +430,150 @@ let currentButtons = [];
 let currentStats = {};
 
 let openingAnimationPlayed = false;
+let openingSoundContext = null;
+function playFireworkSound(){
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    openingSoundContext = openingSoundContext || new AudioCtx();
+    const ctx = openingSoundContext;
+    if (ctx.state === 'suspended') ctx.resume().catch(()=>{});
+    if (ctx.state !== 'running') return;
+
+    const now = ctx.currentTime;
+    // Raketa uchishidagi qisqa shovqin.
+    const whoosh = ctx.createBufferSource();
+    const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 1.1), ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i=0;i<data.length;i++) data[i] = (Math.random()*2-1) * (1-i/data.length);
+    whoosh.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass'; filter.frequency.setValueAtTime(950,now);
+    filter.frequency.exponentialRampToValueAtTime(180,now+1);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(.0001,now);
+    gain.gain.exponentialRampToValueAtTime(.24,now+.12);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+1.05);
+    whoosh.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+    whoosh.start(now); whoosh.stop(now+1.08);
+
+    // Salют portlashi: past chastotali zarba va yorqin uchqun shovqini.
+    const boom = ctx.createOscillator(), boomGain = ctx.createGain();
+    boom.type='sine'; boom.frequency.setValueAtTime(105,now+1.15);
+    boom.frequency.exponentialRampToValueAtTime(38,now+1.9);
+    boomGain.gain.setValueAtTime(.0001,now+1.15);
+    boomGain.gain.exponentialRampToValueAtTime(.42,now+1.2);
+    boomGain.gain.exponentialRampToValueAtTime(.0001,now+2.05);
+    boom.connect(boomGain); boomGain.connect(ctx.destination);
+    boom.start(now+1.15); boom.stop(now+2.1);
+
+    const sparkle = ctx.createBufferSource();
+    const sb = ctx.createBuffer(1,Math.floor(ctx.sampleRate*1.8),ctx.sampleRate);
+    const sd = sb.getChannelData(0);
+    for(let i=0;i<sd.length;i++) sd[i]=(Math.random()*2-1)*Math.pow(1-i/sd.length,1.8);
+    sparkle.buffer=sb;
+    const hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=1700;
+    const sg=ctx.createGain(); sg.gain.setValueAtTime(.0001,now+1.18);
+    sg.gain.exponentialRampToValueAtTime(.16,now+1.25);
+    sg.gain.exponentialRampToValueAtTime(.0001,now+2.95);
+    sparkle.connect(hp); hp.connect(sg); sg.connect(ctx.destination);
+    sparkle.start(now+1.18); sparkle.stop(now+3);
+  } catch(e) {}
+}
+
 function playOpeningButtonAnimation(){
   if (openingAnimationPlayed || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const items = Array.from(buttonsContainer.querySelectorAll('.button-wrap'));
   if (!items.length) return;
   openingAnimationPlayed = true;
 
-  buttonsContainer.classList.add('opening-orbit');
+  const overlay = document.createElement('div');
+  overlay.className = 'opening-firework-layer';
+  overlay.setAttribute('aria-hidden','true');
+  const rocket = document.createElement('div');
+  rocket.className = 'opening-firework-rocket';
+  rocket.textContent = '🎆';
+  overlay.appendChild(rocket);
+  document.body.appendChild(overlay);
+
   const centerX = window.innerWidth / 2;
-  const centerY = Math.min(window.innerHeight * 0.42, window.innerHeight / 2);
-  const radius = Math.min(145, Math.max(68, window.innerWidth * 0.23));
-  const duration = 5600;
+  const centerY = Math.max(95, Math.min(window.innerHeight * .27, 210));
+  const radius = Math.min(155, Math.max(75, window.innerWidth * .24));
+  const totalDuration = 5900;
 
-  requestAnimationFrame(() => {
-    items.forEach((item, index) => {
-      const rect = item.getBoundingClientRect();
-      const homeX = rect.left + rect.width / 2;
-      const homeY = rect.top + rect.height / 2;
-      const toCenterX = centerX - homeX;
-      const toCenterY = centerY - homeY;
-      const phase = (Math.PI * 2 * index) / items.length;
-      const frames = [];
+  // Ovoz brauzer ruxsat berganida avtomatik eshitiladi; ruxsat bo'lmasa,
+  // foydalanuvchining birinchi tegishida audio kontekst ishga tushadi.
+  playFireworkSound();
+  let soundPending = !openingSoundContext || openingSoundContext.state !== 'running';
+  const resumeSound = () => {
+    if (!soundPending) return;
+    soundPending = false;
+    playFireworkSound();
+  };
+  document.addEventListener('pointerdown',resumeSound,{once:true,passive:true});
+  document.addEventListener('keydown',resumeSound,{once:true});
 
-      // Markazdan chiqib, 5-6 soniya davomida aylana bo'ylab aylanadi.
-      frames.push({
-        offset: 0,
-        transform: `translate(${toCenterX}px,${toCenterY}px) scale(.12) rotate(-180deg)`,
-        opacity: 0,
-        filter: 'blur(5px) brightness(1.8)'
-      });
-      frames.push({
-        offset: 0.1,
-        transform: `translate(${toCenterX + Math.cos(phase) * radius}px,${toCenterY + Math.sin(phase) * radius}px) scale(1) rotate(0deg)`,
-        opacity: 1,
-        filter: 'blur(0) brightness(1.25)'
-      });
+  rocket.animate([
+    {transform:'translate(-50%, 110vh) scale(.35) rotate(-25deg)',opacity:0},
+    {offset:.12,transform:'translate(-50%, 70vh) scale(.65) rotate(0deg)',opacity:1},
+    {offset:.23,transform:'translate(-50%, 0) scale(1.7) rotate(0deg)',opacity:1},
+    {offset:.25,transform:'translate(-50%, 0) scale(2.8)',opacity:0}
+  ],{duration:1500,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
 
-      const orbitStart = 0.1, orbitEnd = 0.82, steps = 36;
-      for (let step = 1; step <= steps; step++) {
-        const progress = step / steps;
-        const angle = phase + progress * Math.PI * 5; // 2.5 marta aylanish
-        frames.push({
-          offset: orbitStart + (orbitEnd - orbitStart) * progress,
-          transform: `translate(${toCenterX + Math.cos(angle) * radius}px,${toCenterY + Math.sin(angle) * radius}px) scale(1) rotate(${progress * 900}deg)`,
-          opacity: 1,
-          filter: 'blur(0) brightness(1.15)'
+  // Katta salют portlab, mayda uchqunlar aylana bo'ylab sochiladi.
+  const colors=['#fff2a6','#ffcf5a','#ff668c','#72e7ff','#c89aff','#ffffff'];
+  for(let i=0;i<42;i++){
+    const spark=document.createElement('i');
+    spark.className='opening-firework-spark';
+    spark.style.setProperty('--spark-color',colors[i%colors.length]);
+    const angle=(Math.PI*2*i)/42;
+    const distance=45+Math.random()*Math.min(180,window.innerWidth*.28);
+    spark.style.setProperty('--spark-x',(Math.cos(angle)*distance)+'px');
+    spark.style.setProperty('--spark-y',(Math.sin(angle)*distance)+'px');
+    spark.style.left='50%'; spark.style.top=centerY+'px';
+    overlay.appendChild(spark);
+    spark.animate([
+      {transform:'translate(-50%,-50%) scale(.15)',opacity:0},
+      {offset:.15,transform:'translate(-50%,-50%) scale(1.3)',opacity:1},
+      {transform:`translate(calc(-50% + var(--spark-x)),calc(-50% + var(--spark-y))) scale(.05)`,opacity:0}
+    ],{duration:1900+Math.random()*700,delay:1050,easing:'cubic-bezier(.12,.7,.2,1)',fill:'forwards'});
+  }
+
+  requestAnimationFrame(()=>{
+    items.forEach((item,index)=>{
+      const rect=item.getBoundingClientRect();
+      const homeX=rect.left+rect.width/2, homeY=rect.top+rect.height/2;
+      const dx=centerX-homeX, dy=centerY-homeY;
+      const phase=(Math.PI*2*index)/items.length;
+      const orbitFrames=[];
+      orbitFrames.push({offset:0,transform:'translate(0,0) scale(0)',opacity:0});
+      orbitFrames.push({offset:.23,transform:`translate(${dx+Math.cos(phase)*radius}px,${dy+Math.sin(phase)*radius}px) scale(.35) rotate(0deg)`,opacity:1});
+      for(let step=1;step<=36;step++){
+        const p=step/36, angle=phase+p*Math.PI*4;
+        orbitFrames.push({
+          offset:.23+p*.48,
+          transform:`translate(${dx+Math.cos(angle)*radius}px,${dy+Math.sin(angle)*radius}px) scale(.72) rotate(${p*720}deg)`,
+          opacity:1
         });
       }
-
-      // Oxirida har bir tugma o'zining asl joyiga silliq qaytadi.
-      frames.push({
-        offset: 1,
-        transform: 'translate(0,0) scale(1) rotate(0deg)',
-        opacity: 1,
-        filter: 'none'
+      orbitFrames.push({offset:.78,transform:`translate(${dx}px,${dy}px) scale(.8) rotate(720deg)`,opacity:1});
+      orbitFrames.push({offset:1,transform:'translate(0,0) scale(1) rotate(0deg)',opacity:1});
+      const animation=item.animate(orbitFrames,{
+        duration:totalDuration,
+        delay:0,
+        easing:'linear',
+        fill:'both'
       });
-
-      const animation = item.animate(frames, {
-        duration,
-        delay: Math.min(index * 28, 420),
-        easing: 'linear',
-        fill: 'both'
-      });
-      animation.onfinish = () => {
+      animation.onfinish=()=>{
         animation.cancel();
-        item.style.opacity = '';
-        item.style.transform = '';
-        item.style.filter = '';
+        item.style.opacity='';
+        item.style.transform='';
+        item.style.filter='';
       };
     });
   });
+
+  setTimeout(()=>{overlay.classList.add('is-fading');setTimeout(()=>overlay.remove(),500);},totalDuration);
 }
 
 function renderAllButtons(list){
