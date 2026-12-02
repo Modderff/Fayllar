@@ -482,7 +482,7 @@ function playFireworkSound(){
 }
 
 function playOpeningButtonAnimation(){
-  if (openingAnimationPlayed || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (openingAnimationPlayed) return;
   const items = Array.from(buttonsContainer.querySelectorAll('.button-wrap'));
   if (!items.length) return;
   openingAnimationPlayed = true;
