@@ -272,6 +272,48 @@ body.blue-mode .apk-help-btn{background:linear-gradient(135deg,#123d64,#08233f);
 }
 
 
+
+/* Mobil ekranda header kengayib sahifani surib yubormasligi uchun */
+html,body{max-width:100%;overflow-x:hidden}
+*,*::before,*::after{box-sizing:border-box}
+.top-controls{
+  width:min(100%,1100px);
+  max-width:100%;
+  flex-wrap:wrap;
+  justify-content:center;
+  row-gap:8px;
+}
+.top-controls-left{
+  flex:1 1 100%;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  justify-content:center;
+  flex-wrap:nowrap;
+}
+.top-controls .owner-link,
+.top-controls .mode-toggle-btn,
+.owner-menu-wrap{flex:0 0 44px;min-width:44px}
+.owner-menu-wrap{margin-left:0}
+.apk-help-btn.is-peeking{
+  width:min(235px,calc(100vw - 150px));
+  flex-basis:min(235px,calc(100vw - 150px));
+  max-width:100%;
+}
+.button-wrap{min-width:0}
+.button-circle{max-width:100%;overflow:hidden!important}
+.new-round-badge{top:-4px;right:-3px}
+@media(max-width:480px){
+  body{padding:12px}
+  .top-controls{gap:7px;margin-bottom:8px}
+  .top-controls-left{gap:7px}
+  .apk-help-btn.is-peeking{
+    width:min(220px,calc(100vw - 145px));
+    flex-basis:min(220px,calc(100vw - 145px));
+  }
+  .owner-link.expanded{max-width:calc(100vw - 110px)}
+}
+
 /* NEW badge on latest 3 buttons */
 .button-circle{position:relative;overflow:visible!important}
 .new-round-badge{position:absolute;top:-7px;right:-10px;z-index:5;padding:3px 7px;border-radius:12px;color:#172235;background:linear-gradient(135deg,#fff4a8,#ffc42e,#fff0a0);border:1px solid rgba(255,255,255,.9);font-size:9px;font-weight:1000;letter-spacing:.7px;box-shadow:0 0 7px #ffd166,0 0 15px rgba(255,190,40,.85);animation:newBadgePulse 1.15s ease-in-out infinite alternate;pointer-events:none}
