@@ -316,7 +316,8 @@ html,body{max-width:100%;overflow-x:hidden}
 }
 
 /* NEW badge on latest 3 buttons */
-.button-circle{position:relative;overflow:visible!important}
+.button-circle{position:relative;overflow:hidden!important}
+.button-circle::after{clip-path:circle(50% at 50% 50%);-webkit-clip-path:circle(50% at 50% 50%)}
 .new-round-badge{position:absolute;top:-7px;right:-10px;z-index:5;padding:3px 7px;border-radius:12px;color:#172235;background:linear-gradient(135deg,#fff4a8,#ffc42e,#fff0a0);border:1px solid rgba(255,255,255,.9);font-size:9px;font-weight:1000;letter-spacing:.7px;box-shadow:0 0 7px #ffd166,0 0 15px rgba(255,190,40,.85);animation:newBadgePulse 1.15s ease-in-out infinite alternate;pointer-events:none}
 @keyframes newBadgePulse{from{transform:scale(.94);filter:brightness(.95);box-shadow:0 0 5px #ffd166,0 0 9px rgba(255,190,40,.6)}to{transform:scale(1.08);filter:brightness(1.25);box-shadow:0 0 10px #fff0a0,0 0 22px rgba(255,190,40,1)}}
 body.blue-mode .new-round-badge{color:#06233d;background:linear-gradient(135deg,#e5faff,#70d5ff);box-shadow:0 0 8px #79d9ff,0 0 18px rgba(70,190,255,.8)}
