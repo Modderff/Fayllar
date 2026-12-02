@@ -763,7 +763,9 @@ function initSocialPromo(){
   const box=document.createElement('aside');
   box.id='socialPromo';box.className='social-promo';box.hidden=true;
   box.innerHTML='<a class="social-promo-link" target="_blank" rel="noopener"><span class="social-promo-icon"></span><span class="social-promo-copy"><small>OBUNA BOʻLING</small><strong class="social-promo-name"></strong><span class="social-promo-handle"></span></span><span class="social-promo-cta">KIRISH ↗</span></a><button class="social-promo-close" type="button" aria-label="Reklamani yopish">×</button>';
-  document.body.appendChild(box);
+  const header=document.getElementById('topControls');
+  if(header) header.insertAdjacentElement('afterend',box);
+  else document.body.appendChild(box);
   box._index=0;box._items=[];
   box.querySelector('.social-promo-close').addEventListener('click',()=>{box.hidden=true;box.dataset.dismissed='1';});
   box.addEventListener('click',e=>{if(e.target.closest('.social-promo-link'))box._index=(box._index+1)%Math.max(1,box._items.length);});
@@ -1636,39 +1638,42 @@ initPay();
 
 
 (function(){
-  const btn=document.getElementById('apkHelpBtn');
-  const overlay=document.getElementById('apkVideoOverlay');
-  const frame=document.getElementById('apkVideoFrame');
-  const close=document.getElementById('apkVideoClose');
-  if(!btn||!overlay||!frame||!close)return;
-
-  let peekTimer;
-  function peek(){
-    btn.classList.add('is-peeking');
-    clearTimeout(peekTimer);
-    peekTimer=setTimeout(()=>btn.classList.remove('is-peeking'),2600);
+  function bindApkHelp(){
+    const btn=document.getElementById('apkHelpBtn');
+    const overlay=document.getElementById('apkVideoOverlay');
+    const frame=document.getElementById('apkVideoFrame');
+    const close=document.getElementById('apkVideoClose');
+    if(!btn||!overlay||!frame||!close||btn.dataset.bound==='1')return;
+    btn.dataset.bound='1';
+    let peekTimer;
+    function peek(){
+      btn.classList.add('is-peeking');
+      clearTimeout(peekTimer);
+      peekTimer=setTimeout(()=>btn.classList.remove('is-peeking'),2600);
+    }
+    peek();
+    setInterval(()=>{if(!overlay.classList.contains('open'))peek();},9000);
+    function openVideo(){
+      clearTimeout(peekTimer);
+      btn.classList.remove('is-peeking');
+      frame.src='https://www.youtube-nocookie.com/embed/a782ZM6fJI8?autoplay=1&mute=1&playsinline=1&rel=0';
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden','false');
+      document.body.style.overflow='hidden';
+    }
+    function closeVideo(){
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden','true');
+      frame.src='about:blank';
+      document.body.style.overflow='';
+    }
+    btn.addEventListener('click',openVideo);
+    close.addEventListener('click',closeVideo);
+    overlay.addEventListener('click',e=>{if(e.target===overlay)closeVideo();});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open'))closeVideo();});
   }
-  peek();
-  setInterval(()=>{ if(!overlay.classList.contains('open')) peek(); },9000);
-
-  function openVideo(){
-    clearTimeout(peekTimer);
-    btn.classList.remove('is-peeking');
-    frame.src='https://www.youtube-nocookie.com/embed/a782ZM6fJI8?autoplay=1&mute=1&playsinline=1&rel=0';
-    overlay.classList.add('open');
-    overlay.setAttribute('aria-hidden','false');
-    document.body.style.overflow='hidden';
-  }
-  function closeVideo(){
-    overlay.classList.remove('open');
-    overlay.setAttribute('aria-hidden','true');
-    frame.src='about:blank';
-    document.body.style.overflow='';
-  }
-  btn.addEventListener('click',openVideo);
-  close.addEventListener('click',closeVideo);
-  overlay.addEventListener('click',e=>{if(e.target===overlay)closeVideo();});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open'))closeVideo();});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindApkHelp,{once:true});
+  else bindApkHelp();
 })();
 
 
