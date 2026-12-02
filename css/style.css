@@ -1118,3 +1118,69 @@ body.light-mode .tz-label { color:#68776d; }
   overflow:visible;
   filter: drop-shadow(0 0 12px rgba(255,170,55,.9));
 }
+
+
+/* ===== TUGMALAR: TOZA GRID VA NOZIK KIRISH ANIMATSIYASI ===== */
+#buttons.buttons {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(88px,1fr));
+  justify-items:center;
+  align-items:start;
+  gap:22px 12px;
+  width:100%;
+  max-width:760px;
+  margin:18px auto 0;
+}
+#buttons.buttons > .button-wrap {
+  width:100%;
+  max-width:104px;
+  min-width:0;
+  gap:9px;
+  opacity:1;
+  transform:none;
+  animation:none;
+}
+#buttons .category-group {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(88px,1fr));
+  justify-items:center;
+  align-items:start;
+  gap:22px 12px;
+  width:100%;
+  max-width:760px;
+  margin:10px auto 18px;
+}
+#buttons .category-group .button-wrap {
+  width:100%;
+  max-width:104px;
+  min-width:0;
+  opacity:1;
+  transform:none;
+  animation:none;
+}
+#buttons .button-circle {
+  width:clamp(66px,18vw,82px);
+  height:clamp(66px,18vw,82px);
+  border:2px solid rgba(190,230,255,.65);
+  box-shadow:0 5px 16px rgba(0,0,0,.24), inset 0 0 0 1px rgba(255,255,255,.12);
+  transition:transform .22s ease, box-shadow .22s ease, filter .22s ease;
+}
+#buttons .button-wrap:active .button-circle {
+  transform:scale(.94);
+}
+#buttons .button-name {
+  width:100%;
+  max-width:104px;
+  font-size:12px;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+  text-shadow:0 1px 5px rgba(0,0,0,.45);
+}
+@media(max-width:380px) {
+  #buttons.buttons,
+  #buttons .category-group {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:19px 8px;
+  }
+}
