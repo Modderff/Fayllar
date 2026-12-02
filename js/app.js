@@ -505,10 +505,15 @@ function playOpeningButtonAnimation(){
   // foydalanuvchining birinchi tegishida audio kontekst ishga tushadi.
   playFireworkSound();
   let soundPending = !openingSoundContext || openingSoundContext.state !== 'running';
-  const resumeSound = () => {
+  const resumeSound = async () => {
     if (!soundPending) return;
     soundPending = false;
-    playFireworkSound();
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!openingSoundContext && AudioCtx) openingSoundContext = new AudioCtx();
+      if (openingSoundContext && openingSoundContext.state === 'suspended') await openingSoundContext.resume();
+      playFireworkSound();
+    } catch(e) {}
   };
   document.addEventListener('pointerdown',resumeSound,{once:true,passive:true});
   document.addEventListener('keydown',resumeSound,{once:true});
