@@ -492,7 +492,7 @@ function playOpeningButtonAnimation(){
   overlay.setAttribute('aria-hidden','true');
   const rocket = document.createElement('div');
   rocket.className = 'opening-firework-rocket';
-  rocket.textContent = '🎆';
+  rocket.innerHTML = '<svg class="firework-rocket-svg" viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="rocketBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#ff4f75"/><stop offset="1" stop-color="#a90042"/></linearGradient><linearGradient id="rocketFlame" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff7a8"/><stop offset="1" stop-color="#ff6a00"/></linearGradient></defs><path d="M50 5 C24 27 28 66 35 91 L65 91 C72 66 76 27 50 5Z" fill="url(#rocketBody)" stroke="#fff" stroke-width="3"/><circle cx="50" cy="48" r="10" fill="#65dfff" stroke="#fff" stroke-width="3"/><path d="M35 76 L12 100 L35 94Z M65 76 L88 100 L65 94Z" fill="#ffb52e" stroke="#fff" stroke-width="2"/><path d="M42 91 L50 143 L58 91Z" fill="url(#rocketFlame)"/><path d="M50 108 L46 139 L54 139Z" fill="#fff5a0"/></svg>';
   overlay.appendChild(rocket);
   document.body.appendChild(overlay);
 
@@ -518,7 +518,6 @@ function playOpeningButtonAnimation(){
   document.addEventListener('pointerdown',resumeSound,{once:true,passive:true});
   document.addEventListener('keydown',resumeSound,{once:true});
 
-  rocket.textContent = '🚀';
   rocket.animate([
     {transform:'translate(-50%, 0) scale(.55) rotate(-45deg)',opacity:0},
     {offset:.12,transform:'translate(-50%, -18vh) scale(.75) rotate(-25deg)',opacity:1},
