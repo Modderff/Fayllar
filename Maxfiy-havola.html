@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="page-auto-refresh-check" content="enabled">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fayllar</title>
 
 <style>
@@ -1068,6 +1068,11 @@ body.light-mode .tz-label { color:#68776d; }
 }
 
 </style>
+
+<!-- Brauzer eski HTML nusxasini saqlab qolmasligi uchun -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 </head>
 
 <body>
@@ -1404,5 +1409,28 @@ eval(new TextDecoder().decode(Uint8Array.from(atob("Y29uc3QgZmlyZWJhc2VDb25maWcg
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){cm();co()}});
 })();
 </script>
-</body>
+
+<!-- GitHub Pages yangi versiyani chiqarganini tekshirish -->
+<script>
+(function(){
+  let previousTag = null;
+  async function checkForUpdate(){
+    try {
+      const response = await fetch(location.pathname + '?_check=' + Date.now(), {
+        method: 'HEAD',
+        cache: 'no-store'
+      });
+      const tag = response.headers.get('ETag') || response.headers.get('Last-Modified');
+      if (tag && previousTag && tag !== previousTag) {
+        location.replace(location.pathname + '?_updated=' + Date.now());
+        return;
+      }
+      if (tag) previousTag = tag;
+    } catch (error) {}
+  }
+  checkForUpdate();
+  setInterval(checkForUpdate, 15000);
+})();
+</script>
+\n</body>
 </html>
