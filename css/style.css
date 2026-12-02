@@ -1184,3 +1184,31 @@ body.light-mode .tz-label { color:#68776d; }
     gap:19px 8px;
   }
 }
+
+
+/* Tepada navbatma-navbat chiqadigan ijtimoiy tarmoq reklama paneli */
+.social-promo{
+  position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;
+  z-index:18000;width:min(520px,calc(100vw - 24px));
+  transform:translate(-50%,-145%);opacity:0;pointer-events:none;
+  transition:transform .65s cubic-bezier(.2,.85,.25,1),opacity .4s ease;
+}
+.social-promo.is-visible{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.social-promo[hidden]{display:none}
+.social-promo-link{
+  min-height:62px;box-sizing:border-box;display:flex;align-items:center;gap:12px;
+  padding:9px 48px 9px 12px;border-radius:18px;text-decoration:none;color:#fff;
+  border:1px solid rgba(255,255,255,.3);
+  background:linear-gradient(110deg,rgba(8,28,55,.97),rgba(13,75,116,.96));
+  box-shadow:0 9px 30px rgba(0,0,0,.38),0 0 18px rgba(83,190,255,.22);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.social-promo-icon{width:42px;height:42px;flex:0 0 42px;border-radius:13px;overflow:hidden;display:grid;place-items:center}
+.social-promo-icon svg,.social-promo-icon img{width:100%;height:100%;display:block;object-fit:cover}
+.social-promo-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.social-promo-copy small{font-size:9px;letter-spacing:1px;color:#a9dfff;font-weight:800}
+.social-promo-name{font-size:14px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.social-promo-cta{font-size:10px;font-weight:900;letter-spacing:.5px;padding:8px 10px;border-radius:10px;background:#ffd166;color:#172235;white-space:nowrap}
+.social-promo-close{position:absolute;right:7px;top:7px;width:25px;height:25px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:19px;line-height:1;cursor:pointer}
+@media(max-width:380px){.social-promo-link{gap:8px;padding-left:9px}.social-promo-name{font-size:12px}.social-promo-cta{font-size:9px;padding:7px}}
+@media(prefers-reduced-motion:reduce){.social-promo{transition:none}}
