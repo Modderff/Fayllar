@@ -2136,16 +2136,16 @@ function renderAllButtons(list){
     if (data.pinned){
       const pin = document.createElement('span');
       pin.className = 'pin-badge';
-      pin.textContent = 'QADALGAN';
-      circle.appendChild(pin);
+      pin.textContent = '📌';
+      wrap.appendChild(pin);
     }
 
     if (data.paid){
       const paid = document.createElement('span');
       paid.className = 'paid-badge';
-      paid.textContent = 'PULLIK';
+      paid.textContent = '💸';
       paid.title = 'Pullik dastur';
-      circle.appendChild(paid);
+      wrap.appendChild(paid);
     }
 
     const label = document.createElement('div');
@@ -2621,7 +2621,7 @@ function renderManageList(){
 
     const label = document.createElement('span');
     const count = currentStats[item.id] || 0;
-    label.textContent = (item.pinned ? 'QADALGAN · ' : '') + (item.paid ? 'PULLIK · ' : '') + item.name + '  ·  👆 ' + count;
+    label.textContent = (item.pinned ? '📌 ' : '') + (item.paid ? '💸 ' : '') + item.name + '  ·  👆 ' + count;
     row.appendChild(label);
 
     if (isViewerMode){
