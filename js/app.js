@@ -487,94 +487,27 @@ function playOpeningButtonAnimation(){
   if (!items.length) return;
   openingAnimationPlayed = true;
 
-  const overlay = document.createElement('div');
-  overlay.className = 'opening-firework-layer';
-  overlay.setAttribute('aria-hidden','true');
-  const rocket = document.createElement('div');
-  rocket.className = 'opening-firework-rocket';
-  rocket.innerHTML = '<svg class="firework-rocket-svg" viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="rocketBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#ff4f75"/><stop offset="1" stop-color="#a90042"/></linearGradient><linearGradient id="rocketFlame" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff7a8"/><stop offset="1" stop-color="#ff6a00"/></linearGradient></defs><path d="M50 5 C24 27 28 66 35 91 L65 91 C72 66 76 27 50 5Z" fill="url(#rocketBody)" stroke="#fff" stroke-width="3"/><circle cx="50" cy="48" r="10" fill="#65dfff" stroke="#fff" stroke-width="3"/><path d="M35 76 L12 100 L35 94Z M65 76 L88 100 L65 94Z" fill="#ffb52e" stroke="#fff" stroke-width="2"/><path d="M42 91 L50 143 L58 91Z" fill="url(#rocketFlame)"/><path d="M50 108 L46 139 L54 139Z" fill="#fff5a0"/></svg>';
-  overlay.appendChild(rocket);
-  document.body.appendChild(overlay);
-
-  const centerX = window.innerWidth / 2;
-  const centerY = Math.max(95, Math.min(window.innerHeight * .27, 210));
-  const radius = Math.min(155, Math.max(75, window.innerWidth * .24));
-  const totalDuration = 5900;
-
-  // Ovoz brauzer ruxsat berganida avtomatik eshitiladi; ruxsat bo'lmasa,
-  // foydalanuvchining birinchi tegishida audio kontekst ishga tushadi.
-  playFireworkSound();
-  let soundPending = !openingSoundContext || openingSoundContext.state !== 'running';
-  const resumeSound = async () => {
-    if (!soundPending) return;
-    soundPending = false;
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!openingSoundContext && AudioCtx) openingSoundContext = new AudioCtx();
-      if (openingSoundContext && openingSoundContext.state === 'suspended') await openingSoundContext.resume();
-      playFireworkSound();
-    } catch(e) {}
-  };
-  document.addEventListener('pointerdown',resumeSound,{once:true,passive:true});
-  document.addEventListener('keydown',resumeSound,{once:true});
-
-  rocket.animate([
-    {transform:'translate(-50%, 0) scale(.55) rotate(-45deg)',opacity:0},
-    {offset:.12,transform:'translate(-50%, -18vh) scale(.75) rotate(-25deg)',opacity:1},
-    {offset:.78,transform:'translate(-50%, -72vh) scale(1.05) rotate(-8deg)',opacity:1},
-    {offset:.9,transform:'translate(-50%, -75vh) scale(1.3) rotate(0deg)',opacity:1},
-    {offset:1,transform:'translate(-50%, -75vh) scale(2.8)',opacity:0}
-  ],{duration:1650,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
-
-  // Katta salют portlab, mayda uchqunlar aylana bo'ylab sochiladi.
-  const colors=['#fff2a6','#ffcf5a','#ff668c','#72e7ff','#c89aff','#ffffff'];
-  for(let i=0;i<42;i++){
-    const spark=document.createElement('i');
-    spark.className='opening-firework-spark';
-    spark.style.setProperty('--spark-color',colors[i%colors.length]);
-    const angle=(Math.PI*2*i)/42;
-    const distance=45+Math.random()*Math.min(180,window.innerWidth*.28);
-    spark.style.setProperty('--spark-x',(Math.cos(angle)*distance)+'px');
-    spark.style.setProperty('--spark-y',(Math.sin(angle)*distance)+'px');
-    spark.style.left='50%'; spark.style.top=centerY+'px';
-    overlay.appendChild(spark);
-    spark.animate([
-      {transform:'translate(-50%,-50%) scale(.15)',opacity:0},
-      {offset:.15,transform:'translate(-50%,-50%) scale(1.3)',opacity:1},
-      {transform:`translate(calc(-50% + var(--spark-x)),calc(-50% + var(--spark-y))) scale(.05)`,opacity:0}
-    ],{duration:1900+Math.random()*700,delay:1050,easing:'cubic-bezier(.12,.7,.2,1)',fill:'forwards'});
-  }
-
-  requestAnimationFrame(()=>{
-    items.forEach((item,index)=>{
-      const rect=item.getBoundingClientRect();
-      const homeX=rect.left+rect.width/2;
-      const homeY=rect.top+rect.height/2;
-      const startY=window.innerHeight+rect.height+40;
-      const startX=homeX + (index%2===0?-1:1)*(24+(index%4)*12);
-      const delay=index*95;
-      const frames=[
-        {offset:0,transform:`translate(${startX-homeX}px,${startY-homeY}px) scale(.45) rotate(-18deg)`,opacity:0,filter:'blur(4px)'},
-        {offset:.62,transform:`translate(${(startX-homeX)*.35}px,${(startY-homeY)*.35}px) scale(1.08) rotate(8deg)`,opacity:1,filter:'blur(0)'},
-        {offset:.82,transform:'translate(0,-12px) scale(.96) rotate(-3deg)',opacity:1},
-        {offset:1,transform:'translate(0,0) scale(1) rotate(0deg)',opacity:1,filter:'none'}
-      ];
-      const animation=item.animate(frames,{
-        duration:1550,
-        delay,
-        easing:'cubic-bezier(.18,.82,.25,1)',
+  // Oddiy, nafis kirish: tugmalar pastdan yengil ko'tarilib joyiga tushadi.
+  requestAnimationFrame(() => {
+    items.forEach((item, index) => {
+      const animation = item.animate([
+        { transform:'translate3d(0,42px,0) scale(.94)', opacity:0, filter:'blur(3px)' },
+        { transform:'translate3d(0,-4px,0) scale(1.015)', opacity:1, filter:'blur(0)' },
+        { transform:'translate3d(0,0,0) scale(1)', opacity:1, filter:'none' }
+      ], {
+        duration:620,
+        delay:Math.min(index * 65, 900),
+        easing:'cubic-bezier(.2,.75,.25,1)',
         fill:'both'
       });
-      animation.onfinish=()=>{
+      animation.onfinish = () => {
         animation.cancel();
-        item.style.opacity='';
-        item.style.transform='';
-        item.style.filter='';
+        item.style.opacity = '1';
+        item.style.transform = 'none';
+        item.style.filter = 'none';
       };
     });
   });
-
-  setTimeout(()=>{overlay.classList.add('is-fading');setTimeout(()=>overlay.remove(),500);},totalDuration);
 }
 
 function renderAllButtons(list){
