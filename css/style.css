@@ -1075,18 +1075,38 @@ body.light-mode .tz-label { color:#68776d; }
 }
 
 
-/* 5-6 soniyalik aylana animatsiyasi JavaScript Web Animations orqali boshqariladi */
-#buttons.opening-orbit .button-wrap {
+
+/* Katta salют va uchqunlar */
+.opening-firework-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  pointer-events: none;
+  overflow: hidden;
   opacity: 1;
-  transform: none;
-  animation: none !important;
-  will-change: transform, opacity, filter;
+  transition: opacity .45s ease;
 }
+.opening-firework-layer.is-fading { opacity: 0; }
+.opening-firework-rocket {
+  position: absolute;
+  left: 50%;
+  bottom: -80px;
+  font-size: clamp(54px, 13vw, 110px);
+  line-height: 1;
+  filter: drop-shadow(0 0 18px rgba(255,210,90,.95));
+  will-change: transform, opacity;
+}
+.opening-firework-spark {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--spark-color);
+  box-shadow: 0 0 9px 3px var(--spark-color), 0 0 22px var(--spark-color);
+  will-change: transform, opacity;
+}
+#buttons .button-wrap { will-change: transform, opacity; }
 @media (prefers-reduced-motion: reduce) {
-  #buttons.opening-orbit .button-wrap {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-    filter: none !important;
-  }
+  .opening-firework-layer { display:none !important; }
+  #buttons .button-wrap { animation:none !important; opacity:1 !important; transform:none !important; }
 }
