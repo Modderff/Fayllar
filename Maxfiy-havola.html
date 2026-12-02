@@ -1252,6 +1252,20 @@ body.light-mode .social-promo-link{background:linear-gradient(135deg,#fff5d9,#ff
 body.light-mode .social-promo-copy small,body.light-mode .social-promo-handle{color:#77520b}
 body.blue-mode .social-promo-link{background:linear-gradient(135deg,#123d64,#08233f);border-color:#69caff}
 @media(prefers-reduced-motion:reduce){.social-promo{transition:none;transform:none;opacity:1}}@media(max-width:420px){}
+
+/* ===== FAYLLAR QIDIRUVI ===== */
+.file-search-wrap{width:min(620px,100%);margin:0 auto 22px;padding:0 8px;box-sizing:border-box}
+.file-search-box{display:flex;align-items:center;gap:10px;padding:12px 16px;border:1px solid rgba(105,202,255,.48);border-radius:16px;background:linear-gradient(135deg,rgba(10,35,58,.94),rgba(9,17,32,.96));box-shadow:0 8px 28px rgba(0,0,0,.22);transition:border-color .2s,box-shadow .2s}
+.file-search-box:focus-within{border-color:#69caff;box-shadow:0 0 0 3px rgba(105,202,255,.13),0 10px 30px rgba(0,0,0,.25)}
+.file-search-icon{font-size:19px;flex:none}
+#fileSearchInput{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font-size:15px;font-family:inherit}
+#fileSearchInput::placeholder{color:#a9bacb}
+#fileSearchClear{display:none;flex:none;border:0;border-radius:9px;background:rgba(255,255,255,.1);color:#fff;padding:6px 10px;font-size:17px;cursor:pointer}
+#fileSearchCount{min-height:17px;margin:7px 4px 0;color:#a9c9e2;font-size:12px;text-align:left}
+body.light-mode .file-search-box{background:linear-gradient(135deg,#fff,#edf7ff);border-color:#b8d7eb}
+body.light-mode #fileSearchInput{color:#172235}body.light-mode #fileSearchInput::placeholder{color:#6b7c8c}body.light-mode #fileSearchClear{color:#172235;background:rgba(0,0,0,.08)}body.light-mode #fileSearchCount{color:#526b80}
+.file-search-empty{grid-column:1/-1;width:100%;padding:24px 12px;border:1px dashed rgba(130,190,230,.35);border-radius:16px;color:#b9d3e8;font-size:14px;box-sizing:border-box}
+body.light-mode .file-search-empty{color:#536779}
 </style>
 </head>
 
@@ -1311,6 +1325,10 @@ body.blue-mode .social-promo-link{background:linear-gradient(135deg,#123d64,#082
 <div class="visitor-devices" id="onlineDevices">Qurilmalar: aniqlanmoqda...</div>
 </section>
 <h1 id="mainTitle">Fayllar roʻyxati — kerakli boʻlimni tanlang</h1>
+<div class="file-search-wrap" role="search" aria-label="Fayllarni qidirish">
+  <div class="file-search-box"><span class="file-search-icon" aria-hidden="true">🔎</span><input id="fileSearchInput" type="search" placeholder="Fayl yoki havola nomini qidiring..." autocomplete="off" aria-label="Fayl yoki havolani qidirish"><button id="fileSearchClear" type="button" aria-label="Qidiruvni tozalash">×</button></div>
+  <div id="fileSearchCount" aria-live="polite"></div>
+</div>
 
 <div class="buttons" id="buttons">
   <!-- Tugmalar Firebase (yoki localStorage) maʼlumotlaridan JavaScript orqali chiqariladi -->
@@ -1664,6 +1682,10 @@ const optReceipt = document.getElementById('optReceipt');
 const modalMedia = document.getElementById('modalMedia');
 const modalDesc = document.getElementById('modalDesc');
 const buttonsContainer = document.getElementById('buttons');
+const fileSearchInput=document.getElementById('fileSearchInput');
+const fileSearchClear=document.getElementById('fileSearchClear');
+if(fileSearchInput){fileSearchInput.addEventListener('input',()=>renderAllButtons(currentButtons));}
+if(fileSearchClear){fileSearchClear.addEventListener('click',()=>{fileSearchInput.value='';renderAllButtons(currentButtons);fileSearchInput.focus();});}
 const mainTitleEl = document.getElementById('mainTitle');
 const socialsTitleEl = document.getElementById('socialsTitle');
 const socialYt1 = document.getElementById('socialYt1');
@@ -2053,6 +2075,11 @@ function playOpeningButtonAnimation(){
 function renderAllButtons(list){
   currentButtons = Array.isArray(list) ? list : [];
   buttonsContainer.innerHTML = '';
+  const searchInput=document.getElementById('fileSearchInput');
+  const searchCount=document.getElementById('fileSearchCount');
+  const searchClear=document.getElementById('fileSearchClear');
+  const query=(searchInput ? searchInput.value : '').trim().toLocaleLowerCase('uz');
+  if(searchClear)searchClear.style.display=query?'inline-flex':'none';
 
   // Yaqinda admin qoʻshgan eng soʻnggi 3 ta tugma alohida NEW bo‘limida turadi.
   const newestButtons = currentButtons
@@ -2068,9 +2095,12 @@ function renderAllButtons(list){
       .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0))
   ];
 
+  const filteredButtons = query ? sortedButtons.filter(item => [item.name,item.category,item.desc,item.site,item.bot].some(value => String(value||'').toLocaleLowerCase('uz').includes(query))) : sortedButtons;
+  if(searchCount)searchCount.textContent=query ? (filteredButtons.length+' ta natija topildi') : (currentButtons.length+' ta fayl va havola');
+  if(query && !filteredButtons.length){const empty=document.createElement('div');empty.className='file-search-empty';empty.textContent='😕 Hech narsa topilmadi. Boshqa nom bilan qidirib ko‘ring.';buttonsContainer.appendChild(empty);if(adminFormBox.style.display==='block')renderManageList();return;}
   const categories = {};
   const noCategory = [];
-  sortedButtons.forEach(data => {
+  filteredButtons.forEach(data => {
     if (data.category && data.category.trim()){
       (categories[data.category] = categories[data.category] || []).push(data);
     } else {
