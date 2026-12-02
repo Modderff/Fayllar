@@ -429,6 +429,30 @@ const DEFAULT_BUTTONS = [];
 let currentButtons = [];
 let currentStats = {};
 
+let openingAnimationPlayed = false;
+function playOpeningButtonAnimation(){
+  if (openingAnimationPlayed || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const items = Array.from(buttonsContainer.querySelectorAll('.button-wrap'));
+  if (!items.length) return;
+  openingAnimationPlayed = true;
+  const centerX = window.innerWidth / 2;
+  const centerY = Math.min(window.innerHeight * 0.42, window.innerHeight / 2);
+  buttonsContainer.classList.add('opening-orbit');
+  items.forEach((item, index) => {
+    const rect = item.getBoundingClientRect();
+    item.style.setProperty('--opening-x', (centerX - (rect.left + rect.width / 2)) + 'px');
+    item.style.setProperty('--opening-y', (centerY - (rect.top + rect.height / 2)) + 'px');
+    item.style.setProperty('--opening-delay', Math.min(index * 55, 650) + 'ms');
+    item.addEventListener('animationend', () => {
+      item.style.removeProperty('--opening-x');
+      item.style.removeProperty('--opening-y');
+      item.style.removeProperty('--opening-delay');
+    }, { once: true });
+  });
+  // CSS animatsiyasi joylashuv hisoblangandan keyin boshlanadi.
+  requestAnimationFrame(() => buttonsContainer.classList.add('opening-orbit-active'));
+}
+
 function renderAllButtons(list){
   currentButtons = Array.isArray(list) ? list : [];
   buttonsContainer.innerHTML = '';
@@ -517,6 +541,7 @@ function renderAllButtons(list){
     buttonsContainer.appendChild(catWrap);
   });
 
+  playOpeningButtonAnimation();
   if (adminFormBox.style.display === 'block') renderManageList();
 }
 
