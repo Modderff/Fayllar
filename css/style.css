@@ -1091,8 +1091,8 @@ body.light-mode .tz-label { color:#68776d; }
   position: absolute;
   left: 50%;
   top: 100%;
-  font-size: clamp(58px, 14vw, 120px);
-  line-height: 1;
+  width: clamp(52px, 12vw, 96px);
+  height: clamp(78px, 18vw, 144px);
   filter: drop-shadow(0 0 18px rgba(255,210,90,.95));
   will-change: transform, opacity;
 }
@@ -1109,4 +1109,12 @@ body.light-mode .tz-label { color:#68776d; }
 @media (prefers-reduced-motion: reduce) {
   .opening-firework-layer { display:none !important; }
   #buttons .button-wrap { animation:none !important; opacity:1 !important; transform:none !important; }
+}
+
+.firework-rocket-svg {
+  display:block;
+  width:100%;
+  height:100%;
+  overflow:visible;
+  filter: drop-shadow(0 0 12px rgba(255,170,55,.9));
 }
