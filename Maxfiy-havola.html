@@ -496,11 +496,11 @@ input[type=color].admin-input { padding: 4px; height: 44px; cursor: pointer; }
 
 .pin-badge {
   position: absolute;
-  top: 5px;
-  right: 4px;
+  top: 7px;
+  right: -3px;
   z-index: 8;
-  padding: 4px 8px;
-  transform: rotate(-28deg);
+  padding: 5px 10px;
+  transform: rotate(-35deg);
   border-radius: 12px;
   color: #172235;
   background: linear-gradient(135deg,#d9f7ff,#72d5ff,#b8efff);
@@ -622,11 +622,11 @@ body.light-mode .modal-desc { color: #444; }
 /* ===== PULLIK BELGISI ===== */
 .paid-badge {
   position: absolute;
-  top: 5px;
-  left: 4px;
+  top: 7px;
+  left: -3px;
   z-index: 8;
-  padding: 4px 8px;
-  transform: rotate(28deg);
+  padding: 5px 10px;
+  transform: rotate(35deg);
   border-radius: 12px;
   color: #382000;
   background: linear-gradient(135deg,#fff0bd,#ffc247,#ffe4a0);
@@ -2137,7 +2137,7 @@ function renderAllButtons(list){
       const pin = document.createElement('span');
       pin.className = 'pin-badge';
       pin.textContent = 'QADALGAN';
-      wrap.appendChild(pin);
+      circle.appendChild(pin);
     }
 
     if (data.paid){
@@ -2145,7 +2145,7 @@ function renderAllButtons(list){
       paid.className = 'paid-badge';
       paid.textContent = 'PULLIK';
       paid.title = 'Pullik dastur';
-      wrap.appendChild(paid);
+      circle.appendChild(paid);
     }
 
     const label = document.createElement('div');
