@@ -2464,6 +2464,12 @@ function showAdminForm(){
 function initAdminAuth(){
   if (!adminFirebaseAuth) return;
   adminFirebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(console.error);
+  adminFirebaseAuth.getRedirectResult().catch(e => {
+    console.error('Google redirect login:', e);
+    if (e && e.code !== 'auth/no-auth-event') {
+      alert('Google orqali kirishda xatolik: ' + (e.message || e.code || 'Nomaʼlum xato'));
+    }
+  });
   adminFirebaseAuth.onAuthStateChanged(user => {
     if (user && !isAuthorizedAdmin(user)) {
       alert('Bu Google hisobiga admin ruxsati berilmagan.');
@@ -2738,15 +2744,9 @@ adminLoginBtn.addEventListener('click', async () => {
   try {
     const provider = new firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
-    const result = await adminFirebaseAuth.signInWithPopup(provider);
-    if (!isAuthorizedAdmin(result.user)) {
-      await adminFirebaseAuth.signOut();
-      alert('Bu Google hisobiga admin ruxsati berilmagan.');
-      return;
-    }
-    showAdminForm();
+    await adminFirebaseAuth.signInWithRedirect(provider);
   } catch(e) {
-    console.error('Google login:',e);
+    console.error('Google redirect login:',e);
     alert('Google orqali kirishda xatolik: ' + (e.message || e.code || 'Nomaʼlum xato'));
   }
 });
