@@ -1939,7 +1939,7 @@ buttonsContainer.addEventListener('click', (e) => {
   if (item.desc && item.desc.trim()){
     modalDesc.replaceChildren();
     const appendInline = (parent, text) => {
-      const pattern = new RegExp('(\\*\\*[^*]+\\*\\*|\\*[^*]+\\*|https?://[^\\s<>"\']+)', 'g');
+      const pattern = new RegExp('(\\*\\*[^*]+\\*\\*|__[^_]+__|\\*[^*]+\\*|https?://[^\\s<>"\']+)', 'g');
       let last = 0;
       for (const match of text.matchAll(pattern)) {
         if (match.index > last) parent.appendChild(document.createTextNode(text.slice(last, match.index)));
@@ -1948,9 +1948,9 @@ buttonsContainer.addEventListener('click', (e) => {
           const strong = document.createElement('strong');
           strong.textContent = token.slice(2, -2);
           parent.appendChild(strong);
-        } else if (token.startsWith('*') && token.endsWith('*')) {
+        } else if ((token.startsWith('__') && token.endsWith('__')) || (token.startsWith('*') && token.endsWith('*'))) {
           const em = document.createElement('em');
-          em.textContent = token.slice(1, -1);
+          em.textContent = token.startsWith('__') ? token.slice(2, -2) : token.slice(1, -1);
           parent.appendChild(em);
         } else {
           const clean = token.replace(/[),.!?;:]+$/, '');
