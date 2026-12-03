@@ -1435,15 +1435,7 @@ body.light-mode .file-search-empty{color:#536779}
           <option value="v">📱 Vertikal (Shorts videolar uchun shuni tanlang)</option>
         </select>
         <textarea id="newBtnImages" class="admin-input" rows="3" placeholder="🖼 Rasmlar havolalari (har birini yangi qatordan yozing)"></textarea>
-        <div class="desc-editor-tools" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">
-<button type="button" class="opt" data-desc-format="bold"><b>B</b></button>
-<button type="button" class="opt" data-desc-format="italic"><i>I</i></button>
-<button type="button" class="opt" data-desc-format="title">T Sarlavha</button>
-<button type="button" class="opt" data-desc-format="bullet">• Roʻyxat</button>
-<button type="button" class="opt" data-desc-format="link">🔗 Havola</button>
-</div>
-<textarea id="newBtnDesc" class="admin-input" rows="5" placeholder="📝 Tavsif yozing... Matnni belgilang va formatlash tugmalaridan foydalaning."></textarea>
-<small style="display:block;opacity:.75;margin:-4px 0 8px">Qalin, kursiv, sarlavha, roʻyxat va bosiladigan havolalar.</small>
+        <textarea id="newBtnDesc" class="admin-input" rows="5" placeholder="📝 Markdown: **qalin**, *kursiv*, # Sarlavha, - roʻyxat. Havolani https:// bilan yozing."></textarea>
         <input type="text" id="newBtnPrice" class="admin-input" placeholder="💰 Narxi (masalan: 50 000 soʻm)">
         <input type="text" id="newBtnReceipt" class="admin-input" placeholder="🧾 Chek havolasi (boʻsh qolsa umumiy havola: https://t.me/dilmurod ishlatiladi)">
         <label class="admin-check">
@@ -2560,24 +2552,7 @@ const newBtnVideo = document.getElementById('newBtnVideo');
 const newBtnVideoFormat = document.getElementById('newBtnVideoFormat');
 const newBtnImages = document.getElementById('newBtnImages');
 const newBtnDesc = document.getElementById('newBtnDesc');
-document.querySelectorAll('[data-desc-format]').forEach(button => {
-  button.addEventListener('click', () => {
-    const area = newBtnDesc;
-    const start = area.selectionStart, end = area.selectionEnd;
-    const selected = area.value.slice(start, end);
-    const type = button.dataset.descFormat;
-    let before = '', after = '', replacement = selected;
-    if (type === 'bold') { before = '**'; after = '**'; replacement ||= 'qalin matn'; }
-    if (type === 'italic') { before = '*'; after = '*'; replacement ||= 'kursiv matn'; }
-    if (type === 'title') { before = '# '; replacement ||= 'Sarlavha'; }
-    if (type === 'bullet') { before = '- '; replacement ||= 'Roʻyxat bandi'; }
-    if (type === 'link') replacement = selected ? selected + ' https://' : 'Havolani ochish https://';
-    area.value = area.value.slice(0, start) + before + replacement + after + area.value.slice(end);
-    area.focus();
-    const cursor = start + before.length + replacement.length + after.length;
-    area.setSelectionRange(cursor, cursor);
-  });
-});
+
 const newBtnPrice = document.getElementById('newBtnPrice');
 const newBtnReceipt = document.getElementById('newBtnReceipt');
 const addBtnSubmit = document.getElementById('addBtnSubmit');
