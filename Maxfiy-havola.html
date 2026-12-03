@@ -1397,12 +1397,13 @@ body.light-mode .file-search-empty{color:#536779}
     <h3>Admin panel</h3>
 
     <div id="adminLoginBox">
-      <input type="password" id="adminPassInput" class="admin-input" placeholder="Parolni kiriting">
-      <button type="button" class="opt opt-site" id="adminLoginBtn">Kirish</button>
+      <p class="admin-note">Admin panelga faqat ruxsat berilgan Google hisobi kira oladi.</p>
+      <button type="button" class="opt opt-site" id="adminLoginBtn">🔐 Google bilan kirish</button>
       <button class="opt opt-close" id="adminCancelBtn">Bekor qilish</button>
     </div>
 
     <div id="adminFormBox" class="admin-grid" style="display:none">
+      <div class="admin-span-all"><p class="admin-note">Google hisobingiz orqali himoyalangan admin sessiyasi.</p><button type="button" class="opt opt-close" id="adminLogoutBtn">Hisobdan chiqish</button></div>
       <p class="admin-note admin-only admin-span-all" id="firebaseStatusNote">Ulanish holati tekshirilmoqda...</p>
 
       <div class="admin-card admin-only">
@@ -1553,6 +1554,7 @@ body.light-mode .file-search-empty{color:#536779}
 <!-- Firebase SDK (real vaqtli, hammaga umumiy maʼlumotlar bazasi uchun) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 
 <script>
@@ -2440,41 +2442,43 @@ function initSiteSettings(){
   }
 }
 
-/* ===== ADMIN PAROLLARI (asosiy + faqat koʻrish) ===== */
-function hashStr(str){
-  let h = 5381;
-  for (let i = 0; i < str.length; i++){
-    h = ((h << 5) + h) + str.charCodeAt(i);
-    h = h & h;
-  }
-  return (h >>> 0).toString(16);
+/* ===== GOOGLE AUTH: ADMIN HISOBI ===== */
+const ADMIN_UID = '60y0pUzWjEQ9doWsHSlkFmMMsm73';
+let adminFirebaseAuth = null;
+try { if (firebaseReady && firebase.auth) adminFirebaseAuth = firebase.auth(); } catch(e) { console.error('Firebase Auth:',e); }
+function isAuthorizedAdmin(user){
+  return !!(user && user.uid === ADMIN_UID);
 }
-const FALLBACK_ADMIN_HASH = hashStr("fff");
-let currentAuth = { hash: FALLBACK_ADMIN_HASH, viewHash: null };
-
-function initAuth(){
-  if (firebaseReady){
-    authDbRef.once('value').then(snap => {
-      if (!snap.exists()) authDbRef.set({ hash: FALLBACK_ADMIN_HASH, viewHash: null });
-    });
-    authDbRef.on('value', snap => {
-      const v = snap.val();
-      currentAuth = v && v.hash ? v : { hash: FALLBACK_ADMIN_HASH, viewHash: (v && v.viewHash) || null };
-    });
-  } else {
-    currentAuth = lsGet('adminAuth', { hash: FALLBACK_ADMIN_HASH, viewHash: null });
-  }
+function showAdminForm(){
+  adminLoginBox.style.display = 'none';
+  adminFormBox.style.display = 'block';
+  if (adminModal) adminModal.classList.add('wide');
+  setViewerUI(false);
+  renderManageList();
+  applySnowSettings(currentSnow);
+  applyTexts(currentTexts);
+  applySocials(currentSocials);
+  applyTheme(currentTheme);
+  applySiteSettings(currentSiteSettings);
 }
-function saveAuth(a){
-  if (firebaseReady){ authDbRef.set(a); }
-  else { lsSet('adminAuth', a); currentAuth = a; }
+function initAdminAuth(){
+  if (!adminFirebaseAuth) return;
+  adminFirebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(console.error);
+  adminFirebaseAuth.onAuthStateChanged(user => {
+    if (user && !isAuthorizedAdmin(user)) {
+      alert('Bu Google hisobiga admin ruxsati berilmagan.');
+      adminFirebaseAuth.signOut();
+      return;
+    }
+    if (user && adminOverlay.classList.contains('active')) showAdminForm();
+  });
 }
 
 /* ===== ASOSIY ADMIN PANEL ===== */
 const adminOverlay = document.getElementById('adminOverlay');
 const adminLoginBox = document.getElementById('adminLoginBox');
 const adminFormBox = document.getElementById('adminFormBox');
-const adminPassInput = document.getElementById('adminPassInput');
+const adminLogoutBtn = document.getElementById('adminLogoutBtn');
 const adminLoginBtn = document.getElementById('adminLoginBtn');
 const adminCancelBtn = document.getElementById('adminCancelBtn');
 const adminCloseBtn = document.getElementById('adminCloseBtn');
@@ -2680,7 +2684,7 @@ function openAdmin(){
   adminLoginBox.style.display = 'block';
   adminFormBox.style.display = 'none';
   if (adminModal) adminModal.classList.remove('wide');
-  adminPassInput.value = '';
+  if (adminFirebaseAuth && isAuthorizedAdmin(adminFirebaseAuth.currentUser)) showAdminForm();
   resetForm();
   if (firebaseStatusNote){
     firebaseStatusNote.textContent = firebaseReady
@@ -2729,28 +2733,28 @@ function setViewerUI(viewer){
   });
 }
 
-adminLoginBtn.addEventListener('click', () => {
-  const entered = hashStr(adminPassInput.value);
-  if (entered === currentAuth.hash){
-    adminLoginBox.style.display = 'none';
-    adminFormBox.style.display = 'block';
-    if (adminModal) adminModal.classList.add('wide');
-    setViewerUI(false);
-    renderManageList();
-    applySnowSettings(currentSnow);
-    applyTexts(currentTexts);
-    applySocials(currentSocials);
-    applyTheme(currentTheme);
-    applySiteSettings(currentSiteSettings);
-  } else if (currentAuth.viewHash && entered === currentAuth.viewHash){
-    adminLoginBox.style.display = 'none';
-    adminFormBox.style.display = 'block';
-    if (adminModal) adminModal.classList.add('wide');
-    setViewerUI(true);
-    renderManageList();
-  } else {
-    alert('Parol notoʻgʻri!');
+adminLoginBtn.addEventListener('click', async () => {
+  if (!adminFirebaseAuth) { alert('Firebase Authentication ulanmagan.'); return; }
+  try {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    const result = await adminFirebaseAuth.signInWithPopup(provider);
+    if (!isAuthorizedAdmin(result.user)) {
+      await adminFirebaseAuth.signOut();
+      alert('Bu Google hisobiga admin ruxsati berilmagan.');
+      return;
+    }
+    showAdminForm();
+  } catch(e) {
+    console.error('Google login:',e);
+    alert('Google orqali kirishda xatolik: ' + (e.message || e.code || 'Nomaʼlum xato'));
   }
+});
+if (adminLogoutBtn) adminLogoutBtn.addEventListener('click', async () => {
+  if (adminFirebaseAuth) await adminFirebaseAuth.signOut();
+  adminFormBox.style.display = 'none';
+  adminLoginBox.style.display = 'block';
+  closeAdmin();
 });
 
 addBtnSubmit.addEventListener('click', () => {
@@ -2824,24 +2828,7 @@ saveThemeBtn.addEventListener('click', () => {
   alert('Fon rangi saqlandi ✅');
 });
 
-changePassBtn.addEventListener('click', () => {
-  const p1 = newPassInput.value;
-  const p2 = newPassConfirm.value;
-  if (!p1 || p1.length < 3){ alert('Parol kamida 3 ta belgidan iborat boʻlsin'); return; }
-  if (p1 !== p2){ alert('Parollar mos emas'); return; }
-  saveAuth({ ...currentAuth, hash: hashStr(p1) });
-  newPassInput.value = '';
-  newPassConfirm.value = '';
-  alert('Asosiy admin parol yangilandi ✅');
-});
-
-changeViewPassBtn.addEventListener('click', () => {
-  const p = newViewPassInput.value;
-  if (!p || p.length < 3){ alert('Parol kamida 3 ta belgidan iborat boʻlsin'); return; }
-  saveAuth({ ...currentAuth, viewHash: hashStr(p) });
-  newViewPassInput.value = '';
-  alert('Faqat koʻrish uchun parol oʻrnatildi ✅');
-});
+/* Eski client-side parol sozlamalari bekor qilindi: admin Google Auth orqali tekshiriladi. */
 
 exportBtn.addEventListener('click', () => {
   const data = {
@@ -3151,7 +3138,7 @@ savePaySettingsBtn.addEventListener('click', () => {
   alert('Toʻlov va VIP kanal sozlamalari saqlandi ✅');
 });
 
-initAuth();
+initAdminAuth();
 
 function sanitizeOwnerHtml(raw){
  const source=String(raw||'').split('\\n').join('<br>').split('\\r').join('').split('\n').join('<br>');
