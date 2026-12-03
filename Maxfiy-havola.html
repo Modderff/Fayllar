@@ -3160,25 +3160,23 @@ if(ownerHtmlInput&&ownerHtmlPreview)ownerHtmlInput.addEventListener('input',()=>
 if(saveOwnerHtmlBtn)saveOwnerHtmlBtn.addEventListener('click',()=>{saveTexts({...currentTexts,ownerHtml:ownerHtmlInput.value});alert('Bot haqida maʼlumot saqlandi ✅');});
 
 function initVisitorTracking(){
- const onlineEl=document.getElementById('onlineCount'),visitEl=document.getElementById('visitCount'),devicesEl=document.getElementById('onlineDevices'),adminEl=document.getElementById('adminVisitorStats');
- const ua=navigator.userAgent||'',kind=/tablet|ipad/i.test(ua)?'Planshet':(/mobi|android|iphone/i.test(ua)?'Telefon':'Kompyuter');
+ const onlineEl=document.getElementById('onlineCount');
+ const visitEl=document.getElementById('visitCount');
+ const devicesEl=document.getElementById('onlineDevices');
+ const adminEl=document.getElementById('adminVisitorStats');
+ const endpoint='https://modderff-counter.modderff.workers.dev/';
+ const ua=navigator.userAgent||'';
+ const kind=/tablet|ipad/i.test(ua)?'Planshet':(/mobi|android|iphone/i.test(ua)?'Telefon':'Kompyuter');
  const browser=/Edg\//.test(ua)?'Edge':/Firefox\//.test(ua)?'Firefox':/Chrome\//.test(ua)?'Chrome':/Safari\//.test(ua)?'Safari':'Brauzer';
- let model='Model aniqlanmadi';
- if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues){
-  navigator.userAgentData.getHighEntropyValues(['model','platform']).then(info=>{
-   model=info.model||info.platform||model;
-   const sidNow=sessionStorage.getItem('modderVisitorSession');
-   if(firebaseReady&&sidNow)firebase.database().ref('onlineVisitors/'+sidNow+'/model').set(model);
-  }).catch(()=>{});
- }else{const match=ua.match(/;\\s*([^;)]+)\\s*Build\\//i);if(match)model=match[1].trim();}
- let sid=sessionStorage.getItem('modderVisitorSession');if(!sid){sid=(crypto.randomUUID?crypto.randomUUID():'v'+Date.now()+Math.random().toString(36).slice(2));sessionStorage.setItem('modderVisitorSession',sid);}
- if(firebaseReady){
-  const root=firebase.database(),presence=root.ref('onlineVisitors'),mine=presence.child(sid),total=root.ref('visitorStats/total');
-  mine.set({kind,browser,device:kind+' · '+browser+' · '+model,model,seenAt:firebase.database.ServerValue.TIMESTAMP});mine.onDisconnect().remove();
-  if(!sessionStorage.getItem('modderVisitCounted')){total.transaction(v=>(Number(v)||0)+1);sessionStorage.setItem('modderVisitCounted','1');}
-  total.on('value',s=>{if(visitEl)visitEl.textContent=(Number(s.val())||0).toLocaleString();});
-  presence.on('value',s=>{const arr=[];s.forEach(c=>arr.push(c.val()||{}));if(onlineEl)onlineEl.textContent=arr.length;const c={Telefon:0,Planshet:0,Kompyuter:0};arr.forEach(v=>{if(c[v.kind]!==undefined)c[v.kind]++;});const summary='📱 Telefon '+c.Telefon+' · 📲 Planshet '+c.Planshet+' · 💻 Kompyuter '+c.Kompyuter;if(devicesEl)devicesEl.textContent=summary;if(adminEl)adminEl.innerHTML='<b>Hozir onlayn: '+arr.length+'</b><br>'+summary+'<br>'+arr.map(v=>'• '+String(v.device||'Qurilma')).join('<br>');});
- }else{if(onlineEl)onlineEl.textContent='—';if(devicesEl)devicesEl.textContent='Firebase ulanmagan';if(visitEl)visitEl.textContent='—';}
+ let sid=sessionStorage.getItem('modderVisitorSession');
+ if(!sid){sid=(crypto.randomUUID?crypto.randomUUID():'v'+Date.now()+Math.random().toString(36).slice(2));sessionStorage.setItem('modderVisitorSession',sid);}
+ const device=kind+' · '+browser;
+ const send=async(action)=>{try{await fetch(endpoint,{method:'POST',mode:'cors',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,sid,device})});}catch(e){console.warn('Hisoblagich yuborilmadi:',e);}};
+ const refresh=async()=>{try{const response=await fetch(endpoint,{method:'GET',mode:'cors',cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();if(visitEl)visitEl.textContent=(Number(data.total)||0).toLocaleString();if(onlineEl)onlineEl.textContent=String(Number(data.online)||0);if(devicesEl)devicesEl.textContent='Qurilmalar: '+kind+' (ushbu qurilma)';if(adminEl)adminEl.textContent='Hozir onlayn: '+(Number(data.online)||0)+' · Jami tashriflar: '+(Number(data.total)||0);}catch(e){if(onlineEl)onlineEl.textContent='—';if(devicesEl)devicesEl.textContent='Hisoblagich ulanmagan';if(visitEl)visitEl.textContent='—';if(adminEl)adminEl.textContent='Hisoblagich bilan aloqa yoʻq';}};
+ send('visit').then(refresh);
+ const heartbeat=()=>{if(document.visibilityState==='visible')send('heartbeat').then(refresh);};
+ setInterval(heartbeat,30000);
+ document.addEventListener('visibilitychange',heartbeat);
 }
 initVisitorTracking();
 
