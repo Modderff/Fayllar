@@ -1937,9 +1937,39 @@ buttonsContainer.addEventListener('click', (e) => {
   const im = buildImagesEl(item.images);
   if (im) modalMedia.appendChild(im);
   if (item.desc && item.desc.trim()){
-    modalDesc.textContent = item.desc;
+    modalDesc.replaceChildren();
+    const urlPattern = /(https?:\/\/[^\s<>"']+)/gi;
+    let lastIndex = 0;
+    const description = item.desc;
+    for (const match of description.matchAll(urlPattern)) {
+      const index = match.index;
+      if (index > lastIndex) modalDesc.appendChild(document.createTextNode(description.slice(lastIndex, index)));
+      let url = match[0].replace(/[),.!?;:]+$/, '');
+      const trailing = match[0].slice(url.length);
+      try {
+        const parsed = new URL(url);
+        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+          const link = document.createElement('a');
+          link.href = parsed.href;
+          link.textContent = url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.style.color = '#79c7ff';
+          link.style.textDecoration = 'underline';
+          modalDesc.appendChild(link);
+        } else {
+          modalDesc.appendChild(document.createTextNode(url));
+        }
+      } catch {
+        modalDesc.appendChild(document.createTextNode(url));
+      }
+      if (trailing) modalDesc.appendChild(document.createTextNode(trailing));
+      lastIndex = index + match[0].length;
+    }
+    if (lastIndex < description.length) modalDesc.appendChild(document.createTextNode(description.slice(lastIndex)));
     modalDesc.style.display = 'block';
   } else {
+    modalDesc.replaceChildren();
     modalDesc.style.display = 'none';
   }
 
