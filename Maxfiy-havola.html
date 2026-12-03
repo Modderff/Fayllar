@@ -1435,7 +1435,15 @@ body.light-mode .file-search-empty{color:#536779}
           <option value="v">📱 Vertikal (Shorts videolar uchun shuni tanlang)</option>
         </select>
         <textarea id="newBtnImages" class="admin-input" rows="3" placeholder="🖼 Rasmlar havolalari (har birini yangi qatordan yozing)"></textarea>
-        <textarea id="newBtnDesc" class="admin-input" rows="3" placeholder="📝 Tavsif / qoʻllanma matni (ixtiyoriy)"></textarea>
+        <div class="desc-editor-tools" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">
+<button type="button" class="opt" data-desc-format="bold"><b>B</b></button>
+<button type="button" class="opt" data-desc-format="italic"><i>I</i></button>
+<button type="button" class="opt" data-desc-format="title">T Sarlavha</button>
+<button type="button" class="opt" data-desc-format="bullet">• Roʻyxat</button>
+<button type="button" class="opt" data-desc-format="link">🔗 Havola</button>
+</div>
+<textarea id="newBtnDesc" class="admin-input" rows="5" placeholder="📝 Tavsif yozing... Matnni belgilang va formatlash tugmalaridan foydalaning."></textarea>
+<small style="display:block;opacity:.75;margin:-4px 0 8px">Qalin, kursiv, sarlavha, roʻyxat va bosiladigan havolalar.</small>
         <input type="text" id="newBtnPrice" class="admin-input" placeholder="💰 Narxi (masalan: 50 000 soʻm)">
         <input type="text" id="newBtnReceipt" class="admin-input" placeholder="🧾 Chek havolasi (boʻsh qolsa umumiy havola: https://t.me/dilmurod ishlatiladi)">
         <label class="admin-check">
@@ -1938,35 +1946,54 @@ buttonsContainer.addEventListener('click', (e) => {
   if (im) modalMedia.appendChild(im);
   if (item.desc && item.desc.trim()){
     modalDesc.replaceChildren();
-    const urlPattern = /(https?:\/\/[^\s<>"']+)/gi;
-    let lastIndex = 0;
-    const description = item.desc;
-    for (const match of description.matchAll(urlPattern)) {
-      const index = match.index;
-      if (index > lastIndex) modalDesc.appendChild(document.createTextNode(description.slice(lastIndex, index)));
-      let url = match[0].replace(/[),.!?;:]+$/, '');
-      const trailing = match[0].slice(url.length);
-      try {
-        const parsed = new URL(url);
-        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-          const link = document.createElement('a');
-          link.href = parsed.href;
-          link.textContent = url;
-          link.target = '_blank';
-          link.rel = 'noopener noreferrer';
-          link.style.color = '#79c7ff';
-          link.style.textDecoration = 'underline';
-          modalDesc.appendChild(link);
+    const appendInline = (parent, text) => {
+      const pattern = new RegExp('(\\*\\*[^*]+\\*\\*|\\*[^*]+\\*|https?://[^\\s<>"\']+)', 'g');
+      let last = 0;
+      for (const match of text.matchAll(pattern)) {
+        if (match.index > last) parent.appendChild(document.createTextNode(text.slice(last, match.index)));
+        const token = match[0];
+        if (token.startsWith('**') && token.endsWith('**')) {
+          const strong = document.createElement('strong');
+          strong.textContent = token.slice(2, -2);
+          parent.appendChild(strong);
+        } else if (token.startsWith('*') && token.endsWith('*')) {
+          const em = document.createElement('em');
+          em.textContent = token.slice(1, -1);
+          parent.appendChild(em);
         } else {
-          modalDesc.appendChild(document.createTextNode(url));
+          const clean = token.replace(/[),.!?;:]+$/, '');
+          const trailing = token.slice(clean.length);
+          try {
+            const parsed = new URL(clean);
+            if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+              const link = document.createElement('a');
+              link.href = parsed.href;
+              link.textContent = clean;
+              link.target = '_blank';
+              link.rel = 'noopener noreferrer';
+              link.style.color = '#79c7ff';
+              link.style.textDecoration = 'underline';
+              parent.appendChild(link);
+            } else parent.appendChild(document.createTextNode(clean));
+          } catch { parent.appendChild(document.createTextNode(clean)); }
+          if (trailing) parent.appendChild(document.createTextNode(trailing));
         }
-      } catch {
-        modalDesc.appendChild(document.createTextNode(url));
+        last = match.index + token.length;
       }
-      if (trailing) modalDesc.appendChild(document.createTextNode(trailing));
-      lastIndex = index + match[0].length;
-    }
-    if (lastIndex < description.length) modalDesc.appendChild(document.createTextNode(description.slice(lastIndex)));
+      if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
+    };
+    item.desc.split('\n').forEach((line, index) => {
+      if (index) modalDesc.appendChild(document.createElement('br'));
+      if (line.startsWith('# ')) {
+        const heading = document.createElement('strong');
+        heading.style.fontSize = '1.12em';
+        appendInline(heading, line.slice(2));
+        modalDesc.appendChild(heading);
+      } else if (line.startsWith('- ')) {
+        modalDesc.appendChild(document.createTextNode('• '));
+        appendInline(modalDesc, line.slice(2));
+      } else appendInline(modalDesc, line);
+    });
     modalDesc.style.display = 'block';
   } else {
     modalDesc.replaceChildren();
@@ -2533,6 +2560,24 @@ const newBtnVideo = document.getElementById('newBtnVideo');
 const newBtnVideoFormat = document.getElementById('newBtnVideoFormat');
 const newBtnImages = document.getElementById('newBtnImages');
 const newBtnDesc = document.getElementById('newBtnDesc');
+document.querySelectorAll('[data-desc-format]').forEach(button => {
+  button.addEventListener('click', () => {
+    const area = newBtnDesc;
+    const start = area.selectionStart, end = area.selectionEnd;
+    const selected = area.value.slice(start, end);
+    const type = button.dataset.descFormat;
+    let before = '', after = '', replacement = selected;
+    if (type === 'bold') { before = '**'; after = '**'; replacement ||= 'qalin matn'; }
+    if (type === 'italic') { before = '*'; after = '*'; replacement ||= 'kursiv matn'; }
+    if (type === 'title') { before = '# '; replacement ||= 'Sarlavha'; }
+    if (type === 'bullet') { before = '- '; replacement ||= 'Roʻyxat bandi'; }
+    if (type === 'link') replacement = selected ? selected + ' https://' : 'Havolani ochish https://';
+    area.value = area.value.slice(0, start) + before + replacement + after + area.value.slice(end);
+    area.focus();
+    const cursor = start + before.length + replacement.length + after.length;
+    area.setSelectionRange(cursor, cursor);
+  });
+});
 const newBtnPrice = document.getElementById('newBtnPrice');
 const newBtnReceipt = document.getElementById('newBtnReceipt');
 const addBtnSubmit = document.getElementById('addBtnSubmit');
