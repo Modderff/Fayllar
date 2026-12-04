@@ -2521,11 +2521,18 @@ function initAdminAuth(){
   });
   adminFirebaseAuth.onAuthStateChanged(user => {
     if (user && !isAuthorizedAdmin(user)) {
+      sessionStorage.removeItem('modderAdminLoginPending');
       alert('Bu Google hisobiga admin ruxsati berilmagan.');
       adminFirebaseAuth.signOut();
       return;
     }
-    if (user && adminOverlay.classList.contains('active')) showAdminForm();
+    const pendingLogin = sessionStorage.getItem('modderAdminLoginPending') === '1';
+    if (user && (adminOverlay.classList.contains('active') || pendingLogin)) {
+      sessionStorage.removeItem('modderAdminLoginPending');
+      adminOverlay.classList.add('active');
+      resetForm();
+      showAdminForm();
+    }
   });
 }
 
@@ -2794,6 +2801,7 @@ adminLoginBtn.addEventListener('click', async () => {
   try {
     const provider = new firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
+    sessionStorage.setItem('modderAdminLoginPending', '1');
     await adminFirebaseAuth.signInWithRedirect(provider);
   } catch(e) {
     console.error('Google redirect login:',e);
