@@ -2801,11 +2801,24 @@ adminLoginBtn.addEventListener('click', async () => {
   try {
     const provider = new firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
-    sessionStorage.setItem('modderAdminLoginPending', '1');
-    await adminFirebaseAuth.signInWithRedirect(provider);
+    const result = await adminFirebaseAuth.signInWithPopup(provider);
+    const user = result.user;
+    if (!isAuthorizedAdmin(user)) {
+      alert('Bu Google hisobiga admin ruxsati berilmagan.');
+      await adminFirebaseAuth.signOut();
+      return;
+    }
+    sessionStorage.removeItem('modderAdminLoginPending');
+    adminOverlay.classList.add('active');
+    resetForm();
+    showAdminForm();
   } catch(e) {
-    console.error('Google redirect login:',e);
-    alert('Google orqali kirishda xatolik: ' + (e.message || e.code || 'Nomaʼlum xato'));
+    console.error('Google popup login:', e);
+    if (e && e.code === 'auth/popup-blocked') {
+      alert('Google oynasi bloklandi. Brauzerda pop-up oynalarga ruxsat bering.');
+    } else if (e && e.code !== 'auth/popup-closed-by-user') {
+      alert('Google orqali kirishda xatolik: ' + (e.message || e.code || 'Nomaʼlum xato'));
+    }
   }
 });
 if (adminLogoutBtn) adminLogoutBtn.addEventListener('click', async () => {
