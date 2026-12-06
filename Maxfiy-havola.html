@@ -2794,19 +2794,15 @@ adminLoginBtn.addEventListener('click', async () => {
   const provider = new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
   try {
+    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    if (isMobile) {
+      await adminFirebaseAuth.signInWithRedirect(provider);
+      return;
+    }
     await adminFirebaseAuth.signInWithPopup(provider);
   } catch(e) {
-    console.error('Google popup login:', e);
-    if (e && ['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/web-storage-unsupported'].includes(e.code)) {
-      try {
-        await adminFirebaseAuth.signInWithRedirect(provider);
-      } catch(redirectError) {
-        console.error('Google redirect login:', redirectError);
-        alert('Google orqali kirishda xatolik: ' + (redirectError.message || redirectError.code || 'Nomaʼlum xato'));
-      }
-    } else if (e && e.code !== 'auth/popup-closed-by-user') {
-      alert('Google orqali kirishda xatolik: ' + (e.message || e.code || 'Nomaʼlum xato'));
-    }
+    console.error('Google login:', e);
+    alert('Google orqali kirishda xatolik: ' + (e.message || e.code || 'Nomaʼlum xato'));
   }
 });
 if (adminLogoutBtn) adminLogoutBtn.addEventListener('click', async () => {
