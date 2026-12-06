@@ -1569,7 +1569,7 @@ const firebaseConfig = {
 };
 
 let dbRef = null, snowDbRef = null, textsDbRef = null, socialsDbRef = null,
-    themeDbRef = null, authDbRef = null, siteSettingsDbRef = null, statsDbRef = null;
+    themeDbRef = null, siteSettingsDbRef = null, statsDbRef = null;
 let firebaseReady = false;
 try {
   if (firebaseConfig.apiKey && window.firebase) {
@@ -1579,7 +1579,6 @@ try {
     textsDbRef = firebase.database().ref('siteTexts');
     socialsDbRef = firebase.database().ref('socialLinks');
     themeDbRef = firebase.database().ref('themeSettings');
-    authDbRef = firebase.database().ref('adminAuth');
     siteSettingsDbRef = firebase.database().ref('siteSettings');
     statsDbRef = firebase.database().ref('buttonStats');
     firebaseReady = true;
@@ -2491,12 +2490,12 @@ function initSiteSettings(){
   }
 }
 
-/* ===== GOOGLE AUTH: ADMIN HISOBI ===== */
-const ADMIN_UID = '60y0pUzWjEQ9doWsHSlkFmMMsm73';
+/* ===== GOOGLE AUTH: FAQAT RUXSAT BERILGAN EMAIL ===== */
+const ADMIN_EMAIL = 'modderfff@gmail.com';
 let adminFirebaseAuth = null;
 try { if (firebaseReady && firebase.auth) adminFirebaseAuth = firebase.auth(); } catch(e) { console.error('Firebase Auth:',e); }
 function isAuthorizedAdmin(user){
-  return !!(user && user.uid === ADMIN_UID);
+  return !!(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL);
 }
 function showAdminForm(){
   adminLoginBox.style.display = 'none';
@@ -2515,24 +2514,18 @@ function initAdminAuth(){
   adminFirebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(console.error);
   adminFirebaseAuth.getRedirectResult().catch(e => {
     console.error('Google redirect login:', e);
-    if (e && e.code !== 'auth/no-auth-event') {
-      alert('Google orqali kirishda xatolik: ' + (e.message || e.code || 'Nomaʼlum xato'));
-    }
+    if (e && e.code !== 'auth/no-auth-event') console.error('Google login redirect xatosi:', e.message || e.code);
   });
-  adminFirebaseAuth.onAuthStateChanged(user => {
-    if (user && !isAuthorizedAdmin(user)) {
-      sessionStorage.removeItem('modderAdminLoginPending');
-      alert('Bu Google hisobiga admin ruxsati berilmagan.');
-      adminFirebaseAuth.signOut();
+  adminFirebaseAuth.onAuthStateChanged(async user => {
+    if (!user) return;
+    if (!isAuthorizedAdmin(user)) {
+      alert('Faqat modderfff@gmail.com hisobi bilan kirish mumkin.');
+      await adminFirebaseAuth.signOut();
       return;
     }
-    const pendingLogin = sessionStorage.getItem('modderAdminLoginPending') === '1';
-    if (user && (adminOverlay.classList.contains('active') || pendingLogin)) {
-      sessionStorage.removeItem('modderAdminLoginPending');
-      adminOverlay.classList.add('active');
-      resetForm();
-      showAdminForm();
-    }
+    adminOverlay.classList.add('active');
+    resetForm();
+    showAdminForm();
   });
 }
 
@@ -2798,24 +2791,19 @@ function setViewerUI(viewer){
 
 adminLoginBtn.addEventListener('click', async () => {
   if (!adminFirebaseAuth) { alert('Firebase Authentication ulanmagan.'); return; }
+  const provider = new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
   try {
-    const provider = new firebase.auth.GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: 'select_account' });
-    const result = await adminFirebaseAuth.signInWithPopup(provider);
-    const user = result.user;
-    if (!isAuthorizedAdmin(user)) {
-      alert('Bu Google hisobiga admin ruxsati berilmagan.');
-      await adminFirebaseAuth.signOut();
-      return;
-    }
-    sessionStorage.removeItem('modderAdminLoginPending');
-    adminOverlay.classList.add('active');
-    resetForm();
-    showAdminForm();
+    await adminFirebaseAuth.signInWithPopup(provider);
   } catch(e) {
     console.error('Google popup login:', e);
-    if (e && e.code === 'auth/popup-blocked') {
-      alert('Google oynasi bloklandi. Brauzerda pop-up oynalarga ruxsat bering.');
+    if (e && ['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/web-storage-unsupported'].includes(e.code)) {
+      try {
+        await adminFirebaseAuth.signInWithRedirect(provider);
+      } catch(redirectError) {
+        console.error('Google redirect login:', redirectError);
+        alert('Google orqali kirishda xatolik: ' + (redirectError.message || redirectError.code || 'Nomaʼlum xato'));
+      }
     } else if (e && e.code !== 'auth/popup-closed-by-user') {
       alert('Google orqali kirishda xatolik: ' + (e.message || e.code || 'Nomaʼlum xato'));
     }
