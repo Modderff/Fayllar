@@ -1490,6 +1490,15 @@ body.light-mode .file-search-empty{color:#536779}
         <input type="text" id="ownerTextInput" class="admin-input" placeholder="Bot egasi tugmasidagi yozuv">
         <button type="button" class="opt opt-site" id="saveTextsBtn">💾 Matnlarni saqlash</button>
       </div>
+      <div class="admin-card admin-only admin-card-wide">
+        <p class="admin-section-title">📢 Tepadagi reklama</p>
+        <input type="text" id="promoTextInput" class="admin-input" placeholder="Reklama matni">
+        <input type="text" id="promoUrlInput" class="admin-input" placeholder="Reklama havolasi (https://...)">
+        <input type="text" id="promoHandleInput" class="admin-input" placeholder="Kanal nomi yoki @username">
+        <input type="text" id="promoLabelInput" class="admin-input" placeholder="Kichik sarlavha">
+        <input type="text" id="promoCtaInput" class="admin-input" placeholder="Tugma yozuvi">
+        <button type="button" class="opt opt-site" id="savePromoBtn">💾 Reklamani saqlash</button>
+      </div>
 
       <div class="admin-card admin-only admin-card-wide">
 <p class="admin-section-title">👤 Bot haqida — HTML muharriri</p>
@@ -1526,15 +1535,6 @@ body.light-mode .file-search-empty{color:#536779}
         </label>
         <input type="text" id="maintenanceMsgInput" class="admin-input" placeholder="Texnik ishlar xabari">
         <button type="button" class="opt opt-site" id="saveMaintenanceBtn">💾 Saqlash</button>
-      </div>
-
-      <div class="admin-card admin-only">
-        <p class="admin-section-title">🔑 Parollar</p>
-        <input type="password" id="newPassInput" class="admin-input" placeholder="Yangi asosiy parol">
-        <input type="password" id="newPassConfirm" class="admin-input" placeholder="Yangi parolni tasdiqlang">
-        <button type="button" class="opt opt-site" id="changePassBtn">💾 Asosiy parolni oʻzgartirish</button>
-        <input type="password" id="newViewPassInput" class="admin-input" style="margin-top:14px;" placeholder="Faqat koʻrish uchun parol (ixtiyoriy)">
-        <button type="button" class="opt opt-site" id="changeViewPassBtn">💾 Koʻrish parolini oʻrnatish</button>
       </div>
 
       <div class="admin-card admin-only">
@@ -2300,7 +2300,7 @@ function initSnowSettings(){
 }
 
 /* ===== SAYT MATNLARI ===== */
-const DEFAULT_TEXTS = { title: "Fayllar roʻyxati — kerakli boʻlimni tanlang", socialsTitle: "Bizni kuzatib boring", ownerText: "Web App Owner", ownerHtml: '<p>Web App Owner</p><p><a href="https://t.me/dilmurod" target="_blank" rel="noopener">@dilmurod</a></p>' };
+const DEFAULT_TEXTS = { title: "Fayllar roʻyxati — kerakli boʻlimni tanlang", socialsTitle: "Bizni kuzatib boring", ownerText: "Web App Owner", ownerHtml: '<p>Web App Owner</p><p><a href="https://t.me/dilmurod" target="_blank" rel="noopener">@dilmurod</a></p>', promoText: "Eng arzon accountlar va Free Fire olmos/donat xizmatlari faqat bizda!", promoUrl: "https://t.me/ff_coc", promoHandle: "@ff_coc", promoLabel: "TELEGRAM KANAL", promoCta: "KIRISH ↗" };
 let currentTexts = DEFAULT_TEXTS;
 
 function applyTexts(t){
@@ -2322,6 +2322,11 @@ function applyTexts(t){
     const ownerTextInput = document.getElementById('ownerTextInput');
     if (ownerTextInput) ownerTextInput.value = currentTexts.ownerText || DEFAULT_TEXTS.ownerText;
   }
+  ['promoText','promoUrl','promoHandle','promoLabel','promoCta'].forEach(k=>{
+    const el=document.getElementById(k+'Input');
+    if(el)el.value=currentTexts[k]||DEFAULT_TEXTS[k]||'';
+  });
+  if(typeof refreshSocialPromo==='function')refreshSocialPromo();
 }
 function saveTexts(t){
   if (firebaseReady){ textsDbRef.set(t); }
@@ -2352,13 +2357,16 @@ let currentSocials = DEFAULT_SOCIALS;
 function refreshSocialPromo(){
   const box=document.getElementById('socialPromo');
   if(!box)return;
-  // Har bir reklama alohida matn va havola bilan navbatma-navbat ko'rsatiladi.
-  box._items=[
-    {url:'https://t.me/ff_coc',name:'Eng arzon accountlar va Free Fire olmos/donat xizmatlari faqat bizda!',handle:'@ff_coc',eyebrow:'TELEGRAM KANAL',icon:socialTgIcon},
-    {url:'https://youtube.com/@ModderF',name:'Free Fire jonli efir bo‘lyapti! Tez kanalga o‘tamiz!',handle:'YouTube · @ModderF',eyebrow:'JONLI EFIR',icon:socialYt1Icon},
-    {url:'https://youtube.com/@ClashLivee',name:'Clash of Clans o‘ynaydiganlar bormi? Kanalimizga o‘ting!',handle:'YouTube · @ClashLivee',eyebrow:'CLASH OF CLANS',icon:null}
-  ];
-  if(box._index>=box._items.length)box._index=0;
+  const t=currentTexts||DEFAULT_TEXTS;
+  box._items=[{
+    url:t.promoUrl||DEFAULT_TEXTS.promoUrl,
+    name:t.promoText||DEFAULT_TEXTS.promoText,
+    handle:t.promoHandle||DEFAULT_TEXTS.promoHandle,
+    eyebrow:t.promoLabel||DEFAULT_TEXTS.promoLabel,
+    cta:t.promoCta||DEFAULT_TEXTS.promoCta,
+    icon:socialTgIcon
+  }];
+  box._index=0;
   box.hidden=false;
   showSocialPromo(box);
 }
@@ -2374,6 +2382,7 @@ function showSocialPromo(box){
   name.textContent=item.name;
   box.querySelector('.social-promo-copy small').textContent=item.eyebrow;
   box.querySelector('.social-promo-handle').textContent=item.handle;
+  box.querySelector('.social-promo-cta').textContent=item.cta||'KIRISH ↗';
   icon.innerHTML=item.icon?item.icon.innerHTML:'<span class="social-promo-clash">⚔️</span>';
   box.classList.remove('is-visible');
   void box.offsetWidth;
@@ -2581,11 +2590,6 @@ const saveSocialsBtn = document.getElementById('saveSocialsBtn');
 const themeColorInput = document.getElementById('themeColorInput');
 const saveThemeBtn = document.getElementById('saveThemeBtn');
 
-const newPassInput = document.getElementById('newPassInput');
-const newPassConfirm = document.getElementById('newPassConfirm');
-const changePassBtn = document.getElementById('changePassBtn');
-const newViewPassInput = document.getElementById('newViewPassInput');
-const changeViewPassBtn = document.getElementById('changeViewPassBtn');
 
 const exportBtn = document.getElementById('exportBtn');
 const importFileInput = document.getElementById('importFileInput');
@@ -2857,10 +2861,30 @@ saveTextsBtn.addEventListener('click', () => {
   const t = {
     title: siteTitleInput.value.trim() || DEFAULT_TEXTS.title,
     socialsTitle: socialsTitleInput.value.trim() || DEFAULT_TEXTS.socialsTitle,
-    ownerText: document.getElementById('ownerTextInput').value.trim() || DEFAULT_TEXTS.ownerText
+    ownerText: document.getElementById('ownerTextInput').value.trim() || DEFAULT_TEXTS.ownerText,
+    promoText: document.getElementById('promoTextInput').value.trim(),
+    promoUrl: document.getElementById('promoUrlInput').value.trim(),
+    promoHandle: document.getElementById('promoHandleInput').value.trim(),
+    promoLabel: document.getElementById('promoLabelInput').value.trim(),
+    promoCta: document.getElementById('promoCtaInput').value.trim()
   };
   saveTexts(t);
   alert('Matnlar saqlandi ✅');
+});
+
+document.getElementById('savePromoBtn').addEventListener('click', () => {
+  const t={...currentTexts,
+    promoText:document.getElementById('promoTextInput').value.trim(),
+    promoUrl:document.getElementById('promoUrlInput').value.trim(),
+    promoHandle:document.getElementById('promoHandleInput').value.trim(),
+    promoLabel:document.getElementById('promoLabelInput').value.trim(),
+    promoCta:document.getElementById('promoCtaInput').value.trim()
+  };
+  const url=t.promoUrl;
+  if(url && !(url.startsWith('https://') || url.startsWith('http://'))){alert('Reklama havolasi https:// yoki http:// bilan boshlansin.');return;}
+  saveTexts(t);
+  refreshSocialPromo();
+  alert('Reklama saqlandi ✅');
 });
 
 saveSocialsBtn.addEventListener('click', () => {
