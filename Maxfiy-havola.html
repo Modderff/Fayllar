@@ -1491,13 +1491,29 @@ body.light-mode .file-search-empty{color:#536779}
         <button type="button" class="opt opt-site" id="saveTextsBtn">💾 Matnlarni saqlash</button>
       </div>
       <div class="admin-card admin-only admin-card-wide">
-        <p class="admin-section-title">📢 Tepadagi reklama</p>
-        <input type="text" id="promoTextInput" class="admin-input" placeholder="Reklama matni">
-        <input type="text" id="promoUrlInput" class="admin-input" placeholder="Reklama havolasi (https://...)">
-        <input type="text" id="promoHandleInput" class="admin-input" placeholder="Kanal nomi yoki @username">
-        <input type="text" id="promoLabelInput" class="admin-input" placeholder="Kichik sarlavha">
-        <input type="text" id="promoCtaInput" class="admin-input" placeholder="Tugma yozuvi">
-        <button type="button" class="opt opt-site" id="savePromoBtn">💾 Reklamani saqlash</button>
+        <p class="admin-section-title">📢 Tepadagi reklamalar (Telegram va YouTube)</p>
+        <p class="admin-note">Uchta reklamani alohida sozlang. Saytda navbat bilan chiqadi.</p>
+        <p class="admin-section-title">1️⃣ Telegram reklamasi</p>
+        <input type="text" id="promo1TextInput" class="admin-input" placeholder="Reklama matni">
+        <input type="text" id="promo1UrlInput" class="admin-input" placeholder="Telegram havolasi">
+        <input type="text" id="promo1HandleInput" class="admin-input" placeholder="@username yoki kanal nomi">
+        <input type="text" id="promo1LabelInput" class="admin-input" placeholder="Kichik sarlavha">
+        <input type="text" id="promo1CtaInput" class="admin-input" placeholder="Tugma yozuvi">
+        <hr class="admin-hr">
+        <p class="admin-section-title">2️⃣ YouTube kanali 1</p>
+        <input type="text" id="promo2TextInput" class="admin-input" placeholder="Reklama matni">
+        <input type="text" id="promo2UrlInput" class="admin-input" placeholder="YouTube kanal havolasi">
+        <input type="text" id="promo2HandleInput" class="admin-input" placeholder="YouTube kanal nomi">
+        <input type="text" id="promo2LabelInput" class="admin-input" placeholder="Kichik sarlavha">
+        <input type="text" id="promo2CtaInput" class="admin-input" placeholder="Tugma yozuvi">
+        <hr class="admin-hr">
+        <p class="admin-section-title">3️⃣ YouTube kanali 2</p>
+        <input type="text" id="promo3TextInput" class="admin-input" placeholder="Reklama matni">
+        <input type="text" id="promo3UrlInput" class="admin-input" placeholder="YouTube kanal havolasi">
+        <input type="text" id="promo3HandleInput" class="admin-input" placeholder="YouTube kanal nomi">
+        <input type="text" id="promo3LabelInput" class="admin-input" placeholder="Kichik sarlavha">
+        <input type="text" id="promo3CtaInput" class="admin-input" placeholder="Tugma yozuvi">
+        <button type="button" class="opt opt-site" id="savePromoBtn">💾 Reklamalarni saqlash</button>
       </div>
 
       <div class="admin-card admin-only admin-card-wide">
@@ -2300,7 +2316,11 @@ function initSnowSettings(){
 }
 
 /* ===== SAYT MATNLARI ===== */
-const DEFAULT_TEXTS = { title: "Fayllar roʻyxati — kerakli boʻlimni tanlang", socialsTitle: "Bizni kuzatib boring", ownerText: "Web App Owner", ownerHtml: '<p>Web App Owner</p><p><a href="https://t.me/dilmurod" target="_blank" rel="noopener">@dilmurod</a></p>', promoText: "Eng arzon accountlar va Free Fire olmos/donat xizmatlari faqat bizda!", promoUrl: "https://t.me/ff_coc", promoHandle: "@ff_coc", promoLabel: "TELEGRAM KANAL", promoCta: "KIRISH ↗" };
+const DEFAULT_TEXTS = { title: "Fayllar roʻyxati — kerakli boʻlimni tanlang", socialsTitle: "Bizni kuzatib boring", ownerText: "Web App Owner", ownerHtml: '<p>Web App Owner</p><p><a href="https://t.me/dilmurod" target="_blank" rel="noopener">@dilmurod</a></p>', promoText: "Eng arzon accountlar va Free Fire olmos/donat xizmatlari faqat bizda!", promoUrl: "https://t.me/ff_coc", promoHandle: "@ff_coc", promoLabel: "TELEGRAM KANAL", promoCta: "KIRISH ↗", promoItems: [
+  {url:"https://t.me/ff_coc",name:"Eng arzon accountlar va Free Fire olmos/donat xizmatlari faqat bizda!",handle:"@ff_coc",eyebrow:"TELEGRAM KANAL",cta:"KIRISH ↗"},
+  {url:"https://youtube.com/@ModderF",name:"Free Fire jonli efir bo‘lyapti! Kanalimizga o‘ting!",handle:"YouTube · @ModderF",eyebrow:"YOUTUBE KANALI",cta:"KO‘RISH ↗"},
+  {url:"https://youtube.com/@ClashLivee",name:"Clash of Clans o‘ynaydiganlar bormi? Kanalimizga o‘ting!",handle:"YouTube · @ClashLivee",eyebrow:"YOUTUBE KANALI",cta:"KO‘RISH ↗"}
+] };
 let currentTexts = DEFAULT_TEXTS;
 
 function applyTexts(t){
@@ -2322,9 +2342,14 @@ function applyTexts(t){
     const ownerTextInput = document.getElementById('ownerTextInput');
     if (ownerTextInput) ownerTextInput.value = currentTexts.ownerText || DEFAULT_TEXTS.ownerText;
   }
-  ['promoText','promoUrl','promoHandle','promoLabel','promoCta'].forEach(k=>{
-    const el=document.getElementById(k+'Input');
-    if(el)el.value=currentTexts[k]||DEFAULT_TEXTS[k]||'';
+  const promoItems=Array.isArray(currentTexts.promoItems)?currentTexts.promoItems:DEFAULT_TEXTS.promoItems;
+  promoItems.forEach((item,i)=>{
+    const n=i+1;
+    const values={Text:item.name,Url:item.url,Handle:item.handle,Label:item.eyebrow,Cta:item.cta};
+    Object.entries(values).forEach(([field,value])=>{
+      const el=document.getElementById('promo'+n+field+'Input');
+      if(el)el.value=value||'';
+    });
   });
   if(typeof refreshSocialPromo==='function')refreshSocialPromo();
 }
@@ -2358,14 +2383,17 @@ function refreshSocialPromo(){
   const box=document.getElementById('socialPromo');
   if(!box)return;
   const t=currentTexts||DEFAULT_TEXTS;
-  box._items=[{
-    url:t.promoUrl||DEFAULT_TEXTS.promoUrl,
-    name:t.promoText||DEFAULT_TEXTS.promoText,
-    handle:t.promoHandle||DEFAULT_TEXTS.promoHandle,
-    eyebrow:t.promoLabel||DEFAULT_TEXTS.promoLabel,
-    cta:t.promoCta||DEFAULT_TEXTS.promoCta,
-    icon:socialTgIcon
-  }];
+  const defaults=DEFAULT_TEXTS.promoItems||[];
+  const items=Array.isArray(t.promoItems)?t.promoItems:defaults;
+  box._items=items.map((item,i)=>({
+    url:(item.url||'').trim(),
+    name:item.name||'',
+    handle:item.handle||'',
+    eyebrow:item.eyebrow||'',
+    cta:item.cta||'KIRISH ↗',
+    icon:i===0?socialTgIcon:(i===1?socialYt1Icon:socialYt2Icon)
+  })).filter(item=>item.url&&item.name);
+  if(!box._items.length){box.hidden=true;return;}
   box._index=0;
   box.hidden=false;
   showSocialPromo(box);
@@ -2873,18 +2901,19 @@ saveTextsBtn.addEventListener('click', () => {
 });
 
 document.getElementById('savePromoBtn').addEventListener('click', () => {
-  const t={...currentTexts,
-    promoText:document.getElementById('promoTextInput').value.trim(),
-    promoUrl:document.getElementById('promoUrlInput').value.trim(),
-    promoHandle:document.getElementById('promoHandleInput').value.trim(),
-    promoLabel:document.getElementById('promoLabelInput').value.trim(),
-    promoCta:document.getElementById('promoCtaInput').value.trim()
-  };
-  const url=t.promoUrl;
-  if(url && !(url.startsWith('https://') || url.startsWith('http://'))){alert('Reklama havolasi https:// yoki http:// bilan boshlansin.');return;}
+  const items=[];
+  for(let i=1;i<=3;i++){
+    const get=id=>document.getElementById('promo'+i+id+'Input').value.trim();
+    const item={name:get('Text'),url:get('Url'),handle:get('Handle'),eyebrow:get('Label'),cta:get('Cta')};
+    if(item.url && !(item.url.startsWith('https://')||item.url.startsWith('http://'))){
+      alert(i+'-reklama havolasi https:// yoki http:// bilan boshlansin.');return;
+    }
+    if(item.name&&item.url)items.push(item);
+  }
+  const t={...currentTexts,promoItems:items};
   saveTexts(t);
   refreshSocialPromo();
-  alert('Reklama saqlandi ✅');
+  alert('Telegram va YouTube reklamalari saqlandi ✅');
 });
 
 saveSocialsBtn.addEventListener('click', () => {
