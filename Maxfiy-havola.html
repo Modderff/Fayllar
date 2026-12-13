@@ -2867,10 +2867,13 @@ addBtnSubmit.addEventListener('click', () => {
     saveButtons(currentButtons.map(b => b.id === editingId ? { ...b, name, bot, site, color, image, category, botLabel, siteLabel, video, videoFormat, images, desc, price, receipt, pinned, paid } : b));
   } else {
     const arr = currentButtons.slice();
-    arr.push({ id: Date.now().toString(36), createdAt: Date.now(), name, bot, site, color, image, category, botLabel, siteLabel, video, videoFormat, images, desc, price, receipt, pinned, paid });
+    arr.unshift({ id: Date.now().toString(36), createdAt: Date.now(), name, bot, site, color, image, category, botLabel, siteLabel, video, videoFormat, images, desc, price, receipt, pinned, paid });
     saveButtons(arr);
   }
   resetForm();
+  setTimeout(() => {
+    if (manageBtnList) manageBtnList.scrollIntoView({behavior:'smooth', block:'start'});
+  }, 100);
 });
 
 if (cancelEditBtn) cancelEditBtn.addEventListener('click', resetForm);
