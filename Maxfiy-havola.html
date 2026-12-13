@@ -2686,9 +2686,16 @@ function togglePin(id){
 }
 
 function moveItem(idx, dir){
-  const newIdx = idx + dir;
-  if (newIdx < 0 || newIdx >= currentButtons.length) return;
   const arr = currentButtons.slice();
+  if (dir === 'top'){
+    if (idx <= 0) return;
+    const [item] = arr.splice(idx, 1);
+    arr.unshift(item);
+    saveButtons(arr);
+    return;
+  }
+  const newIdx = idx + dir;
+  if (newIdx < 0 || newIdx >= arr.length) return;
   const tmp = arr[idx];
   arr[idx] = arr[newIdx];
   arr[newIdx] = tmp;
@@ -2745,8 +2752,9 @@ function renderManageList(){
     const downBtn = document.createElement('button');
     downBtn.className = 'admin-move-btn';
     downBtn.textContent = '↓';
-    downBtn.disabled = idx === currentButtons.length - 1;
-    downBtn.addEventListener('click', () => moveItem(idx, 1));
+    downBtn.title = 'Tugmani roʻyxat boshiga chiqarish';
+    downBtn.disabled = idx === 0;
+    downBtn.addEventListener('click', () => moveItem(idx, 'top'));
 
     const editBtn = document.createElement('button');
     editBtn.className = 'admin-move-btn';
