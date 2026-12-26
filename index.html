@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<title>BLACK FOX — Get Free Key</title>
+<title>BLACK MOD — Get Free Key</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -435,7 +435,18 @@ header {
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 .hidden { display: none !important; }
 </style>
-<meta property="og:title" content="BLACK FOX — Get Free Key"><meta name="description" content="getkey"><meta property="og:description" content="getkey"><meta property="og:image" content="https://tiiny.host/assets/logo-purple-bg.png"><meta property="og:image:width" content="1501"><meta property="og:image:height" content="1501"><meta property="og:image:type" content="image/png"><meta property="og:url" content="https://modderff.tiiny.site/"><meta property="og:type" content="website">
+<meta property="og:title" content="BLACK MOD — Get Free Key"><meta name="description" content="getkey"><meta property="og:description" content="getkey"><meta property="og:image" content="https://tiiny.host/assets/logo-purple-bg.png"><meta property="og:image:width" content="1501"><meta property="og:image:height" content="1501"><meta property="og:image:type" content="image/png"><meta property="og:url" content="https://modderff.tiiny.site/"><meta property="og:type" content="website">
+<style>
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2000}
+header .logo{font-size:1.5rem}
+header .logo>span:last-child{position:relative;animation:zapText 2.4s infinite}
+header .logo-text-fox,header .logo-text-key{background:linear-gradient(90deg,#fff,#00D4FF,#FF2D95,#fff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:flow 3s linear infinite}
+@keyframes flow{to{background-position:-300% 0}}
+@keyframes zapText{0%,86%,100%{filter:drop-shadow(0 0 6px #00D4FF)}88%,92%{filter:drop-shadow(0 0 18px #fff) brightness(1.8)}90%{filter:none}}
+.bolt{position:absolute;top:50%;width:22px;height:38px;margin-top:-19px;background:#fff;clip-path:polygon(55% 0,10% 58%,45% 58%,30% 100%,92% 38%,55% 38%,80% 0);filter:drop-shadow(0 0 8px #00D4FF);opacity:0;animation:zap 2.4s infinite}
+.bolt.l{left:-34px}.bolt.r{right:-34px;animation-delay:.25s}
+@keyframes zap{0%,80%,100%{opacity:0}83%,89%{opacity:1}86%{opacity:.2}}
+</style>
 </head>
 <body>
 
@@ -446,8 +457,7 @@ header {
 
 <header>
     <div class="logo">
-        <span class="logo-icon"></span>
-        <span><span class="logo-text-fox">MODDER</span> <span class="logo-text-key">FF</span></span>
+        <span><i class="bolt l"></i><span class="logo-text-fox">Modder</span> <span class="logo-text-key">FF</span><i class="bolt r"></i></span>
     </div>
     <div class="logo-sub">License System by Dilmurod</div>
 </header>
@@ -570,7 +580,7 @@ async function pushConfig(payload) {
     const body = {
         branch: GITLAB_CONFIG.BRANCH,
         content: JSON.stringify(payload, null, 4),
-        commit_message: 'Add free key via BLACK FOX GetKey page'
+        commit_message: 'Add free key via BLACK MOD GetKey page'
     };
     const url = gitlabUploadUrl();
     let res = await fetch(url, {
@@ -774,6 +784,29 @@ function toast(msg) {
     clearTimeout(_toastTimer);
     _toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
 }
+</script>
+<canvas id="snow"></canvas>
+<script>
+(() => {
+    const c = document.getElementById('snow'), x = c.getContext('2d');
+    const resize = () => { c.width = innerWidth; c.height = innerHeight; };
+    resize(); addEventListener('resize', resize);
+    const flakes = Array.from({ length: 90 }, () => ({
+        x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.5,
+        s: 0.0008 + Math.random() * 0.0018, p: Math.random() * 6.28
+    }));
+    (function draw() {
+        x.clearRect(0, 0, c.width, c.height);
+        x.fillStyle = 'rgba(255,255,255,0.8)';
+        for (const f of flakes) {
+            f.y = (f.y + f.s) % 1; f.p += 0.015;
+            x.beginPath();
+            x.arc(f.x * c.width + Math.sin(f.p) * 18, f.y * c.height, f.r, 0, 6.29);
+            x.fill();
+        }
+        requestAnimationFrame(draw);
+    })();
+})();
 </script>
 </body>
 </html>
